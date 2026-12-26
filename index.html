@@ -70,6 +70,7 @@ h1{flex:none;width:30vw}h1 i:nth-child(1){font-size:min(46vh,26vw)}h1 i:nth-chil
 <section id="paper" role="dialog" aria-labelledby="pt" hidden><div><h2 id="pt"></h2><p id="px"></p><small>Toque ou aperte E para fechar</small></div></section>
 <div id="load" hidden>Descendo a chave geral…</div>
 <section id="end" hidden><h2>Fim do plantão</h2><p id="endt"></p><button id="again">Voltar ao menu</button></section>
+<script>addEventListener('error', e => { const n = document.getElementById('note'); if (window.plantao || !document.getElementById('go').disabled) return; n.textContent = /WebGL/i.test(e.message || '') ? 'Este navegador está sem 3D. Abra no Navegador do Quest ou no Chrome do celular.' : 'O jogo não carregou. Confira a internet e recarregue a página.'; });</script>
 <script type="module" src="js/game.js"></script>
 </body>
 </html>
