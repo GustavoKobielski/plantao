@@ -1,0 +1,80 @@
+// Subsolo: fica atrás do elevador. Máquinas, arquivo, lavanderia e a sala do doutor.
+import * as THREE from 'three';
+import { Builder, V, std, rng, canvasTex } from './kit.js';
+import { grid } from './nurse.js';
+import { M, FONT } from './world.js';
+
+const HP = Math.PI / 2;
+export const BDOORS = { maquinas: [1.5, 18, 1, 'CASA DE MÁQUINAS'], arquivo: [-1.5, 16, -1, 'ARQUIVO'], lavanderia: [-1.5, 26, -1, 'LAVANDERIA'], doutor: [1.5, 29, 1, 'DR. OLAVO'] };
+export function buildBasement(scene, W) {
+  const B = W.base = {}, { solid, sign } = W.kit, b = new Builder(), conc = std('conc', { rough: true, ns: 1.1 }), card = std('card', { roughness: .95 });
+  const wall = (x0, x1, z0, z1, y0 = 0, y1 = 2.7) => { b.span(conc, x0, x1, y0, y1, z0, z1, 3); if (y0 < 1.4) { const s = solid(x0, x1, z0, z1); if (y1 > 1.7) W.walls.push(s); } };
+  const room = (x0, x1, z0, z1, h) => { for (const [y, r, m, S] of [[0, -HP, M.floor, 2.4], [h, HP, conc, 3]]) { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(r); g.translate((x0 + x1) / 2, y, (z0 + z1) / 2); const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / S, -p.getZ(i) / S); b.add(m, g); } };
+  const add = (o, x = 0, y = 0, z = 0) => { o.position.set(x, y, z); scene.add(o); return o; }, group = f => { const q = new Builder(); f(q); return q.build(); };
+  room(-1.5, 1.5, 9.35, 34.3, 2.3); room(-8.7, -1.5, 12.5, 20.5, 2.6); room(-8.7, -1.5, 22.1, 30.5, 2.6); room(1.5, 9.1, 13.5, 22.5, 2.7); room(1.5, 8.7, 24.5, 33.5, 2.6);
+  const line = (x, ds) => { let z = 9.35; for (const d of ds) { wall(x - .1, x + .1, z, d - .5); wall(x - .1, x + .1, d - .5, d + .5, 2.1); z = d + .5; } wall(x - .1, x + .1, z, 34.4); };
+  line(1.5, [18, 29]); line(-1.5, [16, 26]); wall(-1.6, -1.06, 9.3, 9.5); wall(1.06, 1.6, 9.3, 9.5); wall(-1.1, 1.1, 9.36, 9.5, 2.25);
+  wall(-1.6, -.55, 34.2, 34.4); wall(.55, 1.6, 34.2, 34.4); wall(-.55, .55, 34.2, 34.4, 2.1);
+  const box4 = (x0, x1, z0, z1) => { wall(x0, x1, z0 - .1, z0 + .1); wall(x0, x1, z1 - .1, z1 + .1); }; box4(-8.8, -1.5, 12.5, 20.5); wall(-8.8, -8.6, 12.4, 20.6); box4(-8.8, -1.5, 22.1, 30.5); wall(-8.8, -8.6, 22, 30.6); box4(1.5, 9.2, 13.5, 22.5); wall(9, 9.2, 13.4, 22.6); box4(1.5, 8.8, 24.5, 33.5); wall(8.6, 8.8, 24.4, 33.6);
+  // portas
+  for (const [k, [x, z, s, name]] of Object.entries(BDOORS)) {
+    for (const q of [-1, 1]) b.box(M.metal, x, 1.05, z + q * .515, .26, 2.14, .07); b.box(M.metal, x, 2.13, z, .26, .07, 1.1);
+    const g = new THREE.Group(), leaf = new THREE.Mesh(new THREE.BoxGeometry(.96, 2.08, .045).translate(.48, 1.05, 0), M.door); leaf.castShadow = leaf.receiveShadow = true; g.add(leaf); const kn = new Builder(); for (const q of [-1, 1]) kn.rod(M.steel, V(.86, 1.02, 0), V(.86, 1.02, q * .07), .014), kn.rod(M.steel, V(.86, 1.02, q * .07), V(.74, 1.02, q * .07), .011); g.add(kn.build(false)); g.position.set(x, 0, z - .48); scene.add(g);
+    const d = { k, g, x, z, s, a: 0, to: 0, locked: k === 'doutor', open: false }; d.solid = solid(x - .05, x + .05, z - .5, z + .5, { on: () => d.a < .5 }); d.set = () => { g.rotation.y = -HP + d.a * d.s; }; d.set(); W.doors[k] = d;
+    const m = W.signs[k] = sign(name, x - s * .145, 1.95 + .0, z + .95, -s * HP, .72, .2); m.material.emissiveMap = m.material.map; m.material.emissive.setHex(0xffb066); m.material.emissiveIntensity = 0;
+  }
+  const R = rng(1234), pool = (x, z, r, sd, mat = M.blood) => { const Q = rng(sd), a = Q(0, 6); b.add(mat, grid(36, 1, (u, v) => { const t = u * Math.PI * 2, k = r * (1 + .25 * Math.sin(t * 3 + a) + .14 * Math.sin(t * 7 + a * 2)) * v; return [x + Math.cos(t) * k, .004, z - Math.sin(t) * k, u, v]; })); };
+  // corredor: canos, fios e luzes de emergência
+  for (const [x, y, r] of [[-1.2, 2.1, .09], [-.95, 2.16, .05], [1.25, 2.12, .07], [1.05, 2.18, .035]]) b.pipe(M.metal, [V(x, y, 9.6), V(x, y, 20), V(x, y, 34)], r, 8);
+  for (let i = 0; i < 6; i++) b.pipe(M.metal, [V(-1.2, 2.1, 11 + i * 4), V(-1.36, 1.2, 11 + i * 4), V(-1.36, 0, 11 + i * 4)], .035, 6); pool(.4, 14, .6, 61); pool(-.5, 22, .8, 62); pool(.2, 31, .9, 63);
+  b.add(M.blood, grid(2, 70, (u, v) => { const z = 11.5 + v * 21, w = .16 + .05 * Math.sin(v * 40); return [.5 * Math.sin(v * 7) + (u - .5) * w * 2, .0045, z, u, v]; }));
+  B.redMat = new THREE.MeshBasicMaterial({ color: 0x1a0402 }); B.reds = [12, 17, 22, 27, 32].map(z => { const m = new THREE.Mesh(new THREE.SphereGeometry(.07, 14, 8, 0, 6.283, HP, HP), B.redMat); add(m, 0, 2.3, z); return m; });
+  // ---- arquivo: três fileiras de estantes
+  const shelf = z => { for (let x = -7.2; x <= -3.3; x += 1.3) for (const q of [-.2, .2]) b.box(M.metal, x, 1.1, z + q, .04, 2.2, .04); for (const y of [.12, .72, 1.32, 1.92]) { b.box(M.metal, -5.25, y, z, 3.95, .025, .46, .8); for (let x = -7.0; x < -3.5; x += R(.36, .56)) if (R() < .82) { const w = R(.26, .34), h = R(.2, .38); b.at(x, y + .013 + h / 2, z + R(-.05, .05), R(-.12, .12), () => b.box(card, 0, 0, 0, w, h, .34, .5)); } } solid(-7.25, -3.25, z - .25, z + .25); W.walls.push({ x0: -7.25, x1: -3.25, z0: z - .1, z1: z + .1 }); };
+  shelf(14.4); shelf(17.3); shelf(19.3); for (let i = 0; i < 26; i++) b.at(R(-8.2, -2), .003 + i * .0005, R(12.9, 20.1), R(0, 6), () => b.box(M.paper, 0, 0, 0, .21, .0012, .29)); b.at(-8.2, 0, 16, HP, () => { b.box(M.wood, 0, .74, 0, 1.3, .05, .6, .8); for (const s of [-.6, .6]) b.box(M.wood, s, .37, 0, .05, .74, .55); }); solid(-8.55, -7.9, 15.3, 16.7);
+  B.files = [[-6.4, 1.36, 14.02, 0], [-4.3, 1.36, 17.62, 0], [-8.15, .775, 16.1, .4]].map(([x, y, z, r]) => { const m = add(group(q => { q.box(M.red, 0, 0, 0, .25, .02, .32); q.box(M.paper, .005, .012, 0, .22, .008, .29); q.box(M.paper, .1, .001, .17, .07, .012, .04); }), x, y, z); m.rotation.y = r; return m; });
+  // ---- casa de máquinas
+  const cyl = (mat, x, y, z, r, h, ax = 'y', seg = 28) => { const g = new THREE.CylinderGeometry(r, r, h, seg); if (ax === 'x') g.rotateZ(HP); if (ax === 'z') g.rotateX(HP); g.translate(x, y, z); b.add(mat, g); };
+  cyl(M.metal, 6.4, 1.15, 18, 1.0, 2.2); cyl(M.black, 6.4, .06, 18, 1.12, .12); for (const y of [.5, 1.2, 1.9]) { const g = new THREE.TorusGeometry(1.01, .03, 6, 40); g.rotateX(HP); g.translate(6.4, y, 18); b.add(M.black, g); } solid(5.4, 7.4, 17, 19); W.walls.push({ x0: 5.6, x1: 7.2, z0: 17.2, z1: 18.8 });
+  b.box(M.black, 5.42, .75, 18, .08, .5, .6); cyl(M.metal, 8.3, .7, 15.1, .55, 1.6, 'z'); solid(7.7, 8.95, 14.2, 16); b.pipe(M.metal, [V(6.4, 2.2, 18), V(6.4, 2.45, 17), V(6.4, 2.45, 14.4), V(8.3, 2.3, 14.4), V(8.3, 1.2, 14.6)], .1, 9); b.pipe(M.metal, [V(6.4, 2.3, 18.4), V(5, 2.5, 20), V(3, 2.5, 22.2), V(3, 1.3, 22.35), V(3, 0, 22.35)], .08, 9); b.pipe(M.metal, [V(7.3, 1.2, 18.3), V(8.4, 1.2, 19), V(8.88, 1.2, 20.5), V(8.88, 0, 20.5)], .08, 9); b.pipe(M.metal, [V(5.5, 1.5, 17.6), V(4.2, 1.5, 15.6), V(3.6, 1.3, 13.72), V(3.6, 0, 13.72)], .07, 9);
+  pool(5, 19.8, .8, 71); b.box(M.metal, 2.2, .9, 14.0, .9, 1.8, .5, .8); solid(1.75, 2.65, 13.7, 14.28);
+  B.breaker = new THREE.Group(); B.breaker.add(group(q => { q.rod(M.steel, V(0, 0, 0), V(0, 0, .2), .014); const s = new THREE.SphereGeometry(.034, 14, 10); s.translate(0, 0, .22); q.add(M.red, s); })); add(B.breaker, 2.2, 1.3, 14.24); B.breaker.rotation.x = -.7; b.box(M.black, 2.2, 1.3, 14.255, .16, .3, .02); { const m = sign('GERADOR', 2.2, 1.66, 14.262, 0, .5, .12); W.signs.gerador = m; m.material.emissiveMap = m.material.map; m.material.emissive.setHex(0xffb066); m.material.emissiveIntensity = 0; }
+  B.valves = [[3.6, 1.3, 13.86, 0], [8.74, 1.2, 20.5, -HP], [3, 1.3, 22.2, Math.PI]].map(([x, y, z, r]) => { const g = new THREE.Group(), w = group(q => { const t = new THREE.TorusGeometry(.17, .018, 8, 30); q.add(M.red, t); for (let i = 0; i < 4; i++) q.rod(M.red, V(0, 0, 0), V(Math.cos(i * HP) * .165, Math.sin(i * HP) * .165, 0), .011); q.rod(M.steel, V(0, 0, -.1), V(0, 0, .03), .02); }); g.add(w); add(g, x, y, z); g.rotation.y = r; return { g, w, p: V(x, y, z), done: false }; });
+  // ---- lavanderia: varais e máquinas
+  for (const x of [-3.2, -4.5, -5.8, -7.1]) b.rod(M.steel, V(x, 2.15, 22.3), V(x, 2.15, 30.3), .008);
+  for (let i = 0; i < 4; i++) { const z = 23.2 + i * 1.0; b.box(M.white, -8.25, .48, z, .66, .95, .9); cyl(M.black, -7.91, .5, z, .27, .03, 'x'); const g = new THREE.TorusGeometry(.28, .03, 8, 28); g.rotateY(HP); g.translate(-7.9, .5, z); b.add(M.steel, g); } solid(-8.6, -7.9, 22.7, 26.7); for (let i = 0; i < 3; i++) b.at(-8.2, .22, 27.9 + i * .75, i, () => b.box(M.wood, 0, 0, 0, .55, .44, .55, .6)); solid(-8.6, -7.85, 27.5, 29.8);
+  const shG = grid(16, 20, (u, v) => { const w = Math.sin(u * 19) * .03 * v; return [w, -v * 1.75, (u - .5) * 1.7, u * 1.7, v * 1.75]; }), slots = []; for (const [i, x] of [-3.2, -4.5, -5.8, -7.1].entries()) for (const z of i % 2 ? [23.6, 25.9, 29.3] : [24.3, 27.6, 29.5]) slots.push([x, z]);
+  B.sheets = new THREE.InstancedMesh(shG, M.cloth, slots.length); B.sheets.castShadow = true; B.sheets.frustumCulled = false; scene.add(B.sheets); const o = new THREE.Object3D(); B.sway = (t, h) => { slots.forEach(([x, z], i) => { const d = Math.hypot(h.x - x, h.z - z); o.position.set(x, 2.14, z); o.rotation.set(0, Math.sin(t * .5 + i) * .05, Math.sin(t * .9 + i * 1.7) * .03 + (d < 1.1 ? Math.sign(x - h.x || 1) * (1.1 - d) * .55 : 0)); o.updateMatrix(); B.sheets.setMatrixAt(i, o.matrix); }); B.sheets.instanceMatrix.needsUpdate = true; }; B.sway(0, V(0, 0, 0));
+  B.aprons = [[-3.2, 28.6], [-5.8, 23.4], [-7.1, 27.6]].map(([x, z]) => { const g = group(q => { q.add(M.cloth, grid(12, 14, (u, v) => { const w = v < .35 ? .16 + v * .1 : .3 + v * .08; return [Math.sin(u * 7) * .012, -v * 1.05, (u - .5) * w * 2, u * .6, v]; })); q.box(M.cloth, .012, -.62, .08, .008, .16, .17, .4); q.box(M.red, .02, -.56, .08, .006, .02, .1); }); add(g, x, 2.12, z); return { g, p: V(x, 1.5, z + .08), done: false }; });
+  B.badge = add(group(q => { q.box(M.paper, 0, 0, 0, .004, .1, .07); q.box(M.red, .003, .035, 0, .002, .02, .07); }), 0, 0, 0); B.badge.visible = false;
+  // ---- sala do doutor
+  b.at(4.6, 0, 29.4, -HP, () => { b.rod(M.black, V(0, 0, 0), V(0, .4, 0), .1, .08, 14); b.box(M.red, 0, .5, 0, .6, .14, .6); b.box(M.red, 0, .95, -.32, .58, .85, .12); b.box(M.red, 0, 1.46, -.3, .3, .2, .1); for (const s of [-1, 1]) { b.box(M.black, s * .34, .7, .02, .07, .05, .5); b.box(M.wood, s * .34, .745, .12, .1, .05, .06, .3); } b.box(M.wood, 0, 1.46, -.23, .34, .05, .04, .3); }); solid(4.25, 5, 29.05, 29.75); pool(4.4, 29.3, 1.0, 81); pool(6, 31, .7, 82);
+  b.at(6.6, 0, 27, 0, () => { b.box(M.steel, 0, .84, 0, 1.8, .04, .7); for (const s of [-.8, .8]) for (const q of [-.28, .28]) b.rod(M.steel, V(s, 0, q), V(s, .84, q), .016); for (let i = 0; i < 9; i++) b.rod(M.steel, V(-.7 + i * .16, .87, -.12), V(-.68 + i * .16, .87, .12 + (i % 3) * .03), .005); }); solid(5.7, 7.5, 26.65, 27.35);
+  const eyes = []; for (const y of [.55, 1.0, 1.45, 1.9]) { b.box(M.wood, 5.6, y, 33.27, 5.4, .03, .24, .8); for (let i = 0; i < 17; i++) { const r = .05 + ((i * 7) % 3) * .008, x = 3.05 + i * .32, z = 33.27, g = new THREE.CylinderGeometry(r, r, r * 2.6, 12); g.translate(x, y + .015 + r * 1.3, z); b.add(M.glass, g); const l = new THREE.CylinderGeometry(r * .92, r * .92, .018, 12); l.translate(x, y + .015 + r * 2.6, z); b.add(M.black, l); eyes.push(V(x, y + .015 + r * .7, z)); if ((i * 5 + y * 10) % 3 < 1.5) eyes.push(V(x + .012, y + .015 + r * 1.5, z - .01)); } }
+  b.box(M.wood, 5.6, 1.1, 33.4, 5.5, 2.2, .04, .9); solid(2.9, 8.4, 33.1, 33.5);
+  const iris = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#d2c7a8'; g.fillRect(0, 0, w, h); g.fillStyle = '#3f7f93'; g.fillRect(0, 0, w, 22); g.fillStyle = '#050505'; g.fillRect(0, 0, w, 9); g.strokeStyle = '#7a2318'; const Q = rng(4); for (let i = 0; i < 20; i++) { g.beginPath(); g.moveTo(Q(0, w), h); g.lineTo(Q(0, w), Q(40, 90)); g.stroke(); } });
+  B.eyes = new THREE.InstancedMesh(new THREE.SphereGeometry(.0165, 10, 8).rotateX(HP), new THREE.MeshStandardMaterial({ map: iris, roughness: .2 }), eyes.length); B.eyes.frustumCulled = false; scene.add(B.eyes); B.look = p => { eyes.forEach((e, i) => { o.position.copy(e); o.rotation.set(0, 0, 0); o.lookAt(p); o.updateMatrix(); B.eyes.setMatrixAt(i, o.matrix); }); B.eyes.instanceMatrix.needsUpdate = true; }; B.look(V(5, 1.6, 28));
+  b.rod(M.black, V(7.6, 0, 31.4), V(7.6, .95, 31.4), .12, .16, 16); solid(7.4, 7.8, 31.2, 31.6);
+  B.eye = new THREE.Group(); { const e = new THREE.Mesh(new THREE.SphereGeometry(.045, 24, 18).rotateX(HP), new THREE.MeshStandardMaterial({ map: iris, roughness: .12, emissive: 0x3aa0b8, emissiveMap: iris, emissiveIntensity: .35 })); B.eye.add(e); B.eye.ball = e; const j = new THREE.Mesh(new THREE.CylinderGeometry(.075, .075, .2, 20), M.glass); B.eye.add(j); } add(B.eye, 7.6, 1.07, 31.4);
+  // ---- saída com leitor de olho
+  B.out = new THREE.Group(); { const m = new THREE.Mesh(new THREE.BoxGeometry(1.08, 2.1, .06).translate(.54, 1.05, 0), M.metal); m.castShadow = true; B.out.add(m); } add(B.out, -.54, 0, 34.28); B.outA = 0; solid(-.6, .6, 34.2, 34.36);
+  B.scanT = canvasTex(128, 128, (g, w, h, st = 0) => { g.fillStyle = '#060808'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = st === 2 ? '#5dff8a' : st === 1 ? '#ffd060' : '#ff3a2a'; g.lineWidth = 7; g.beginPath(); g.moveTo(14, 64); g.quadraticCurveTo(64, 14, 114, 64); g.quadraticCurveTo(64, 114, 14, 64); g.stroke(); g.beginPath(); g.arc(64, 64, 17, 0, 7); g.fill(); }); { const g = group(q => q.box(M.black, 0, 0, 0, .2, .26, .08)); add(g, .95, 1.38, 34.17); const f = new THREE.Mesh(new THREE.PlaneGeometry(.15, .15), new THREE.MeshBasicMaterial({ map: B.scanT })); f.rotation.y = Math.PI; add(f, .95, 1.41, 34.125); }
+  const st = sign('SAÍDA DE SERVIÇO', 0, 2.2, 34.17, Math.PI, 1.05, .15, { bg: '#7a120c', fg: '#ffe8d8', glow: .7 }); st.material.color.setScalar(.7); B.light = add(new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.2), new THREE.MeshBasicMaterial({ color: 0x000000 })), 0, 1.05, 34.42); B.light.rotation.y = Math.PI;
+  // telefone de parede
+  add(group(q => { q.box(M.black, 0, 0, 0, .1, .26, .18); q.box(M.white, .055, -.03, 0, .01, .1, .12); }), -1.36, 1.42, 11.2); B.hook = add(group(q => q.pipe(M.black, [V(0, -.11, 0), V(.035, -.09, 0), V(.035, .09, 0), V(0, .11, 0)], .018)), -1.29, 1.44, 11.2);
+  // páginas da história, no prédio inteiro
+  B.pages = [[2.95, 1.152, 4.35, .3, 1], [-6.1, .872, -12.08, .2, 1], [6.42, .872, -13.05, 1.2, 1], [3.2, .872, -27.75, .1, 1], [6.9, .868, 26.95, .3, 2]].map(([x, y, z, r, act], i) => { const m = add(group(q => { q.box(M.paper, 0, 0, 0, .21, .004, .29); q.box(M.red, -.06, .003, -.1, .06, .001, .03); }), x, y, z); m.rotation.y = r; return { m, p: V(x, y + .05, z), i, act }; });
+  scene.add(b.build()); return B;
+}
+export const PAGES = [
+  ['Diário do plantão, 1987', 'O doutor Olavo opera de noite. Os pacientes entram enxergando e saem com faixa. Perguntei à enfermeira Odete. Ela disse que o doutor está procurando "o olho que vê tudo".'],
+  ['Enfermaria, leito 4', 'Paciente cego desde a cirurgia. Não fala. Ouve tudo. De noite sobe pela parede. As enfermeiras apagam a luz e ficam paradas até ele voltar para a cama.'],
+  ['Carta da enfermeira Odete', 'Hoje ele tirou os meus. Ainda sinto quando alguém me olha: é como uma mão me segurando. Se me olham, eu não consigo sair do lugar. Se param de olhar, eu ando.'],
+  ['Necrotério, livro de entrada', 'O porteiro veio sozinho, andando, com a cabeça toda enfaixada. Ainda corre atrás de quem passa. Cansa fácil. Por enquanto.'],
+  ['Última página do doutor Olavo', 'Encontrei o olho que vê tudo. Era o meu. Tranquei a saída com ele. Quem atender o telefone fica no lugar de quem ligou. É assim que o plantão nunca acaba.'],
+];
+export const FILES = [
+  ['Prontuário: Olavo', 'Cirurgião-chefe. Operou o próprio olho direito em 3 de julho, às 3h07. O olho está guardado na sala dele, no subsolo.'],
+  ['Prontuário: saída de serviço', 'A porta do fundo só abre com o olho do doutor no leitor. Não existe outra cópia.'],
+  ['Prontuário: vigia noturno', 'Nome: o seu. Admissão: hoje. Motivo: atendeu o telefone.'],
+];

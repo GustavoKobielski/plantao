@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Plantão</title>
+<meta name="claude:search" content="Jogo de terror em primeira pessoa para Meta Quest em VR, celular e computador. De plantão num hospital de olhos sem luz, a pessoa cumpre tarefas em seis salas para religar a força, enquanto uma enfermeira de olhos vendados só anda quando ninguém olha para ela e uma criatura cega caça pelo som. Visual escuro com lanterna, som 3D e muitos sustos.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050505">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<style>
+@font-face{font-family:Rokkitt;font-weight:700;src:url(font/rokkitt-latin-700-normal.woff2)}@font-face{font-family:Rokkitt;font-weight:800;src:url(font/rokkitt-latin-800-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:400;src:url(font/barlow-latin-400-normal.woff2)}@font-face{font-family:Barlow;font-weight:600;src:url(font/barlow-latin-600-normal.woff2)}
+:root{color-scheme:dark;--ink:#e6dec4;--dim:#a79f88;--red:#b3261a;--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#030303;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:700 24px/1 Rokkitt,serif;color:var(--ink);background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#menu,#end{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(18px + var(--t)) 22px calc(20px + var(--b));overflow:auto}
+#menu::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#0000 45%,#030303e6 78%)}
+#menu.paused::before{background:#030303b8}
+h1{margin:0;font:800 1px/1 Rokkitt,serif;text-align:center;text-shadow:0 0 28px #000}
+h1 i{display:block;font-style:normal;line-height:.8;padding-top:.06em}
+h1 i:nth-child(1){font-size:min(25vh,46vw)}h1 i:nth-child(2){font-size:min(13vh,25vw);letter-spacing:.42em;text-indent:.42em}h1 i:nth-child(3){font-size:min(7.6vh,15vw);letter-spacing:.34em;text-indent:.34em}
+#low{max-width:460px;width:100%;margin:0 auto}
+#low p{margin:0 0 14px;text-align:center;text-wrap:balance;text-shadow:0 0 8px #000}
+.go{display:grid;gap:10px}.go button{min-height:60px;background:var(--red);transition:background .15s,transform .1s}.go button:hover{background:#cb3022}.go button:active{transform:scale(.98)}.go .second{background:#e6dec41f}.go .second:hover{background:#e6dec433}.go button:disabled{background:#2a1512;color:var(--dim);cursor:wait}
+#barw{height:3px;background:#ffffff1c;margin-top:12px;transition:opacity .6s}#barw.done{opacity:0}#bar{height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s}
+#note{color:#f0b9a8;font-size:15px;min-height:0}#note:empty{display:none}
+details{margin-top:8px;font-size:15px}summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;list-style:none;color:var(--dim)}summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.box{background:#0b0a09f2;padding:14px 16px;border:1px solid #e6dec42e}.box dl{margin:0 0 10px;display:grid;grid-template-columns:auto 1fr;gap:5px 14px}.box dt{font-weight:600}.box dd{margin:0;color:#cfc7ae}
+.box label{display:flex;align-items:center;gap:12px;min-height:44px}.box input{width:22px;height:22px;accent-color:var(--red);flex:none}
+@media(min-width:760px),(orientation:landscape){#menu{flex-direction:row;align-items:center;justify-content:flex-start;gap:4vw;padding-left:max(5vw,env(safe-area-inset-left))}#menu::before{background:linear-gradient(90deg,#030303d9 18%,#0000 62%)}
+h1{flex:none;width:30vw}h1 i:nth-child(1){font-size:min(46vh,26vw)}h1 i:nth-child(2){font-size:min(23vh,13vw)}h1 i:nth-child(3){font-size:min(12.6vh,7vw)}#low{flex:0 1 330px;margin:0}#low p{text-align:left}summary{justify-content:flex-start}.box{max-height:44vh;overflow:auto}}
+/* em jogo */
+#hud{position:fixed;inset:0;pointer-events:none;display:none}.playing #hud{display:block}.playing #menu:not([hidden])~#hud{display:none}
+#obj{position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(14px + var(--t));text-shadow:0 0 6px #000,0 1px 2px #000;max-width:60vw}#goal{font:700 25px/1.15 Rokkitt,serif}#stp{font-size:16px;font-weight:600;color:#ffcf9a}#marks{color:var(--dim);font-size:15px}#obj.new{animation:nw 1.4s}@keyframes nw{0%{opacity:0;transform:translateX(-10px)}25%{opacity:1;transform:none}40%{opacity:.35}55%{opacity:1}}
+#sub{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);width:min(88vw,620px);text-align:center;font-weight:600;font-size:19px;line-height:1.35;text-shadow:0 0 6px #000,0 0 3px #000,0 1px 2px #000;text-wrap:balance}
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#e6dec480}
+#hint{position:absolute;left:50%;top:calc(50% + 64px);transform:translateX(-50%);font-weight:600;font-size:17px;text-shadow:0 0 5px #000,0 0 2px #000;padding-bottom:5px;background:linear-gradient(var(--red),var(--red)) 0 100%/calc(var(--k,0)*100%) 3px no-repeat;white-space:nowrap}#key{position:absolute;left:50%;top:calc(50% + 96px);transform:translateX(-50%);font-size:14px;color:var(--dim)}
+#stick{position:absolute;left:0;top:0;width:112px;height:112px;border-radius:50%;border:2px solid #e6dec440;opacity:0;transition:opacity .2s}#stick.on{opacity:1}#nub{position:absolute;inset:32px;border-radius:50%;background:#e6dec466}
+#pad{display:none;position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(20px + var(--b));gap:12px;flex-direction:column;align-items:flex-end}@media(pointer:coarse){#pad{display:flex}#dot{opacity:.6}}
+#pad button{pointer-events:auto;min-height:58px;padding:0 22px;font:600 18px Barlow,sans-serif;background:#0b0a09c9;border:1.5px solid #e6dec459;touch-action:none}#pad #act{background:linear-gradient(90deg,#e8503f var(--p,0%),var(--red) var(--p,0%));--p:calc(var(--k,0)*100%);border-color:#0000}
+#tips{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;color:var(--ink);font-size:15px;text-shadow:0 0 5px #000;opacity:0;transition:opacity .6s}#tips.on{opacity:1}.c{display:none}@media(pointer:coarse){.c{display:inline}.m{display:none}#tips{bottom:calc(100px + var(--b));}}
+#paper{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#000a;cursor:pointer}#paper div{max-width:520px;padding:30px 28px 22px;background:#cfc5a4;color:#1d150d;transform:rotate(-1deg);box-shadow:0 20px 60px #000}#paper h2{font:800 28px/1.1 Rokkitt,serif;margin:0 0 12px}#paper p{margin:0 0 16px;font-size:18px;line-height:1.5}#paper small{font-size:14px;color:#5a4a34}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#000;font:700 22px Rokkitt,serif}
+#end{background:#000;justify-content:center;align-items:center;gap:20px;text-align:center}#end h2{font:800 min(15vw,84px)/.95 Rokkitt,serif;margin:0}#end p{margin:0;max-width:34ch;font-size:18px}#end button{min-height:58px;padding:0 34px;background:var(--red)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Corredor do hospital em 3D"></canvas>
+<main id="menu">
+  <h1 aria-label="Plantão"><i aria-hidden="true">P</i><i aria-hidden="true">LA</i><i aria-hidden="true">NTÃO</i></h1>
+  <div id="low">
+    <p>Religue a força do hospital e tente sair vivo. O jogo sempre mostra o que fazer. A enfermeira só anda quando você não está olhando.</p>
+    <p id="note" role="status"></p>
+    <div class="go"><button id="govr" hidden disabled>Entrar em VR</button><button id="go" disabled>Jogar na tela</button><button id="cont" class="second" hidden disabled>Continuar do subsolo</button></div>
+    <div id="barw"><div id="bar"></div></div>
+    <details><summary>Controles e conforto</summary><div class="box">
+      <dl><dt>Quest</dt><dd>Analógico esquerdo anda (aperte para correr), direito gira. Gatilho pega e segura; para puxar, segure e mova o braço. A: lanterna. B: pausa. O bip no pulso esquerdo mostra as tarefas.</dd><dt>Monstros</dt><dd>Enfermeira: encare até sumir. Cego: apague a lanterna e fique parado. Porteiro: corra. Os outros você vai descobrir.</dd><dt>Celular</dt><dd>Arraste à esquerda para andar e à direita para olhar.</dd><dt>Teclado</dt><dd>WASD anda, mouse olha, E usa, F lanterna, Shift corre, Esc pausa.</dd></dl>
+      <label><input type="checkbox" id="soft">Menos luz piscando</label><label><input type="checkbox" id="tunnel">Escurecer as bordas ao andar em VR</label><label><input type="checkbox" id="smooth">Giro suave em VR</label>
+      <p style="margin:8px 0 0">Tem sustos altos, sangue e luzes piscando. Não jogue se você tem epilepsia fotossensível ou problema no coração. Use fone e deixe o espaço livre.</p></div></details>
+  </div>
+</main>
+<div id="hud"><div id="obj"><div id="goal"></div><div id="stp"></div><div id="marks"></div></div><i id="dot"></i><div id="hint"></div><div id="key" hidden>E ou clique</div><div id="sub" aria-live="polite"></div>
+  <div id="tips"><span class="m">WASD anda. Mouse olha. E usa. F lanterna.</span><span class="c">Esquerda anda. Direita olha.</span></div>
+  <div id="stick"><i id="nub"></i></div><div id="pad"><button id="act" hidden></button><button id="torch">Lanterna</button></div></div>
+<section id="paper" role="dialog" aria-labelledby="pt" hidden><div><h2 id="pt"></h2><p id="px"></p><small>Toque ou aperte E para fechar</small></div></section>
+<div id="load" hidden>Descendo a chave geral…</div>
+<section id="end" hidden><h2>Fim do plantão</h2><p id="endt"></p><button id="again">Voltar ao menu</button></section>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
