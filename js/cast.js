@@ -1,9 +1,9 @@
 // O resto do elenco: Saltador, Doutor, Velha e Porteiro.
 import * as THREE from 'three';
-import { Builder, V, smooth, rng } from './kit.js';
+import { Builder, V, smooth, rng, Mat } from './kit.js';
 import { mats, grid, limb, hand, head } from './nurse.js';
 
-const glow = new THREE.MeshBasicMaterial({ color: 0xffe2a0 }), steel = new THREE.MeshStandardMaterial({ color: 0x9aa09c, roughness: .25, metalness: .5 }), black = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: .5 });
+const glow = new THREE.MeshBasicMaterial({ color: 0xffe2a0 }), steel = new Mat({ color: 0x9aa09c, roughness: .25, metalness: .5 }), black = new Mat({ color: 0x0b0b0c, roughness: .5 });
 const ball = (b, mat, x, y, z, r, c) => { const g = new THREE.SphereGeometry(r, 14, 10); g.translate(x, y, z); b.add(mat, g, c); };
 const SK = (r, g, b) => v => { const k = .95 - .3 * v; return [r * k, g * k, b * k]; };
 // roupa: perfil [altura, largura, fundo] com dobras
@@ -47,6 +47,20 @@ const MODELS = {
     b.add(mats.dark, grid(28, 10, (u, v) => { const a = u * Math.PI * 2, th = v * 1.6; return [Math.sin(a) * Math.sin(th) * .1, 1.6 + Math.cos(th) * .12, Math.cos(a) * Math.sin(th) * .115 + .08, u, v]; }));
   },
 };
+// só a cabeça, para o bote
+export const rosto = {
+  doutor(b, o) {
+    head(b, { open: o, bald: true, seed: 21 });
+    b.add(mats.cloth, grid(30, 10, (u, v) => { const a = u * Math.PI * 2, th = v * 1.35; return [Math.sin(a) * Math.sin(th) * .089, .034 + Math.cos(th) * .1, Math.cos(a) * Math.sin(th) * .106 - .004, u, v * .4, [.2, .36, .33]]; }));
+    b.add(mats.cloth, grid(24, 8, (u, v) => { const a = (u - .5) * 2.2, y = -.125 - .045 * o - v * .05; return [Math.sin(a) * .07 * (1 - .2 * v), y, Math.cos(a) * .09 * (1 - .2 * v) + .01, u * .5, v * .2, [.5 - .3 * v, .2, .17]]; }));
+    for (const s of [-1, 1]) { b.rod(black, V(s * .031, .016, .07), V(s * .028, .012, .135), .021, .024, 18); const l = new THREE.CircleGeometry(.02, 20); l.translate(s * .028, .012, .1362); b.add(glow, l); } b.rod(black, V(-.085, .02, .03), V(.085, .02, .03), .008);
+  },
+  velha(b, o) {
+    head(b, { open: o, eyes: true, bald: true, seed: 34 });
+    const R = rng(55); for (let i = 0; i < 130; i++) { const a = R(-Math.PI, Math.PI), fr = Math.abs(a) < .8, L = R(.3, .55), w = R(.003, .008), y0 = .09 + R(-.03, .03), gap = a > -.5 && a < .6 && R() < .9; if (gap) continue; b.add(mats.dark, grid(1, 7, (u, v) => { const k = Math.sin(Math.min(1, v * 4) * 1.57), out = .082 + .02 * k + v * (fr ? .02 : .05), t = 1 - v * v * .8; return [Math.sin(a) * out + Math.sin(v * 8 + i) * .006 + (u - .5) * w * t * Math.cos(a), y0 + .04 * (1 - k) - v * L, Math.cos(a) * out * 1.08 - (u - .5) * w * t * Math.sin(a), u, v]; })); }
+    b.add(mats.dark, grid(28, 10, (u, v) => { const a = u * Math.PI * 2, th = v * 1.35; return [Math.sin(a) * Math.sin(th) * .087, .02 + Math.cos(th) * .115, Math.cos(a) * Math.sin(th) * .1 - .012, u, v]; }));
+  },
+};
 const cache = {};
 export class Stage { // figuras que aparecem num instante
   constructor(scene) { this.g = {}; for (const k in MODELS) { const b = new Builder(); MODELS[k](b); const g = b.build(); g.visible = false; g.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); scene.add(g); this.g[k] = g; } this.eye = { saltador: 1.52, doutor: 1.84, velha: 1.56 }; }
@@ -55,7 +69,7 @@ export class Stage { // figuras que aparecem num instante
 
 // ===== Porteiro: grande, de uniforme, cabeça toda enfaixada. Este corre de verdade.
 const part = fn => { const b = new Builder(); fn(b); return b.build(); }, NAVY = [.17, .2, .3];
-function wrapped(b, open = 1) { head(b, { open, bald: true, seed: 44 }); const bands = [[.085, .25, .02], [.06, -.2, .02], [.035, .15, .019], [.012, -.12, .019], [-.012, .1, .017]]; for (const [y0, tilt, w] of bands) b.add(mats.cloth, grid(44, 4, (u, v) => { const a = u * Math.PI * 2 + Math.PI, x = Math.sin(a), z = Math.cos(a), y = y0 + (v - .5) * w * 2 + x * tilt * .06, q = Math.sqrt(Math.max(.05, 1 - (y / .135) ** 2)), bl = .004 + Math.sin(v * Math.PI) * .003, s = Math.exp(-(((x - .4) / .2) ** 2) - ((y - .015) / .02) ** 2) * (z > 0 ? 1 : 0); return [x * (.082 + bl) * q, y, z * (.1 + bl) * q + .001, u * 1.2, v * .1, [1.02 - .8 * s, .98 - .92 * s, .86 - .82 * s]]; })); }
+export function wrapped(b, open = 1) { head(b, { open, bald: true, seed: 44 }); const bands = [[.085, .25, .02], [.06, -.2, .02], [.035, .15, .019], [.012, -.12, .019], [-.012, .1, .017]]; for (const [y0, tilt, w] of bands) b.add(mats.cloth, grid(44, 4, (u, v) => { const a = u * Math.PI * 2 + Math.PI, x = Math.sin(a), z = Math.cos(a), y = y0 + (v - .5) * w * 2 + x * tilt * .06, q = Math.sqrt(Math.max(.05, 1 - (y / .135) ** 2)), bl = .004 + Math.sin(v * Math.PI) * .003, s = Math.exp(-(((x - .4) / .2) ** 2) - ((y - .015) / .02) ** 2) * (z > 0 ? 1 : 0); return [x * (.082 + bl) * q, y, z * (.1 + bl) * q + .001, u * 1.2, v * .1, [1.02 - .8 * s, .98 - .92 * s, .86 - .82 * s]]; })); }
 export class Porter {
   constructor(scene) {
     this.root = new THREE.Group(); this.root.visible = false; scene.add(this.root); const B = this.b = new THREE.Group(); B.position.y = .98; this.root.add(B);

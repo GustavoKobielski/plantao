@@ -1,21 +1,26 @@
 // Ferramentas de geometria: tudo é criado em metros e juntado por material.
 import * as THREE from 'three';
 import { mergeGeometries } from '../lib/BufferGeometryUtils.js';
+import { image } from './load.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const smooth = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export function rng(seed) { let s = seed; return (a = 0, b = 1) => { s = (s * 16807) % 2147483647; return a + (b - a) * (s / 2147483647); }; }
 
-const loader = new THREE.TextureLoader();
-export function tex(name, srgb, ext = 'jpg') {
-  const t = loader.load(`tex/${name}.${ext}`);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+// Quest: materiais e luzes mais leves para a câmera não engasgar
+export const QUEST = /OculusBrowser|Quest/i.test(navigator.userAgent) || new URLSearchParams(location.search).has('quest');
+export class Mat extends (QUEST ? THREE.MeshPhongMaterial : THREE.MeshStandardMaterial) {
+  constructor(o = {}) { if (QUEST) { const { roughness: r = 1, metalness, roughnessMap, ...q } = o, g = roughnessMap ? .55 : r; super({ shininess: Math.min(140, 2 / Math.max(.02, g ** 4) + 2), specular: new THREE.Color().setScalar(.02 + (1 - g) * .22), ...q }); } else super(o); }
+}
+const blank = (() => { const mk = c => { const k = document.createElement('canvas'); k.width = k.height = 4; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 4, 4); return k; }; return { n: mk('#8080ff'), c: mk('#8b8a80') }; })();
+export const texs = [];
+export function tex(name, srgb, ext = 'jpg') { // começa com uma cor lisa: sem imagem a parede fica cinza, nunca preta
+  const t = new THREE.Texture(name.endsWith('_n') ? blank.n : blank.c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = QUEST ? 2 : 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+  texs.push(t); t.late = /^(conc|card)/.test(name); t.done = image(`tex/${name}.${ext}`, t.late).then(i => { if (!i) return; t.dispose(); t.image = i; t.needsUpdate = true; t.ok = true; }); return t;
 }
 export function std(name, { rough = false, ns = 1, ...o } = {}) {
-  return new THREE.MeshStandardMaterial({ map: tex(name, true), normalMap: tex(name + '_n'), normalScale: new THREE.Vector2(ns, ns), roughnessMap: rough ? tex(name + '_r') : null, roughness: rough ? 1 : .85, ...o });
+  return new Mat({ map: tex(name, true), normalMap: tex(name + '_n'), normalScale: new THREE.Vector2(ns, ns), ...(rough && !QUEST ? { roughnessMap: tex(name + '_r') } : {}), roughness: rough ? (QUEST ? .5 : 1) : .85, ...o });
 }
 
 // UV em metros pela direção da face

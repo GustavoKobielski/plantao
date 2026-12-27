@@ -1,14 +1,14 @@
 // A enfermeira. Ela nunca é vista em movimento, então cada pose é uma escultura pronta.
 import * as THREE from 'three';
-import { Builder, V, std, smooth, rng, canvasTex } from './kit.js';
+import { Builder, V, std, smooth, rng, canvasTex, Mat } from './kit.js';
 
 export const mats = {
-  skin: std('skin', { vertexColors: true, roughness: .5, ns: .55 }),
+  skin: std('skin', { vertexColors: true, roughness: .5, ns: .32 }),
   cloth: std('cloth', { vertexColors: true, roughness: .95, ns: .75, side: THREE.DoubleSide }),
-  dark: new THREE.MeshStandardMaterial({ color: 0x120e0c, roughness: .82, side: THREE.DoubleSide }),
-  wet: new THREE.MeshStandardMaterial({ color: 0x120404, roughness: .25 }),
+  dark: new Mat({ color: 0x120e0c, roughness: .82, side: THREE.DoubleSide }),
+  wet: new Mat({ color: 0x120404, roughness: .25 }),
   hole: new THREE.MeshBasicMaterial({ color: 0x050101 }),
-  bone: new THREE.MeshStandardMaterial({ color: 0x9a8a62, roughness: .4 }),
+  bone: new Mat({ color: 0x9a8a62, roughness: .4 }),
 };
 
 const sq = v => v * v;
@@ -128,7 +128,7 @@ export class Figure {
 // rosto do susto: os olhos, abertos
 export function face(bald) {
   if (bald) { const b = new Builder(); head(b, { open: 1.22, bald: true, seed: 8 }); const G = b.build(false); G.visible = false; return G; }
-  mats.eye = new THREE.MeshStandardMaterial({ roughness: .12, map: canvasTex(256, 256, (g, w, h) => {
+  mats.eye = new Mat({ roughness: .12, map: canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = '#d8cfb8'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8c1c12'; const R = rng(9);
     for (let i = 0; i < 46; i++) { let x = R(0, w), y = R(70, h); g.lineWidth = R(.6, 2.2); g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 7; j++) { x += R(-12, 12); y -= R(2, 12); g.lineTo(x, y); } g.stroke(); }
     g.fillStyle = '#7d8a86'; g.fillRect(0, 0, w, 30); g.fillStyle = '#20302e'; g.fillRect(0, 27, w, 5); g.fillStyle = '#000'; g.fillRect(0, 0, w, 11);
