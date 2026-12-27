@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Builder, V, std, rng, canvasTex, Mat } from './kit.js';
 import { grid } from './nurse.js';
+import { foneBase, monofone, mesa } from './objetos.js';
 
 export const M = {
   wall: std('wall', { rough: true, ns: 1.1 }), floor: std('floor', { rough: true, ns: .8 }), ceil: std('ceil', { roughness: .95 }),
@@ -79,7 +80,7 @@ export function buildWorld(scene) {
   // recepção
   b.box(M.wood, 2.9, .55, 3.4, .5, 1.1, 2.6, .9); b.box(M.wood, 2.9, 1.12, 3.4, .72, .05, 2.8, .9); solid(2.54, 3.26, 2, 4.8); chair(3.8, 3.3, -HP); papers(2.9, 1.146, 4.2, 9, .2); papers(1.2, 0, 4.6, 14, 1.5, 3);
   for (let i = 0; i < 4; i++) chair(-4.2, 3.6 + i * .56, HP); chair(-2.2, 5.6, .6, true); cabinet(4.3, 6, -HP); cabinet(4.3, 1, -HP, 1.5); pool(-.6, 2.2, .35, 3);
-  b.at(2.9, 1.145, 3.3, -HP - .25, () => { b.box(M.black, 0, .05, 0, .2, .1, .18); const c = new THREE.CylinderGeometry(.06, .065, .02, 20); c.rotateX(.5); c.translate(0, .1, .03); b.add(M.white, c); });
+  b.at(2.9, 1.145, 3.3, -HP - .25, () => foneBase(b));
   // corredor
   iv(-1.02, -9.4); iv(.98, -19.8); papers(.2, 0, -7, 8, .9, 5); papers(-.2, 0, -21, 12, 1, 6); chair(-1.0, -11.2, HP); chair(-1.0, -11.8, HP); chair(.6, -27.4, 2.2, true); pool(.35, -12.6, .5, 8); pool(-.4, -22.6, .7, 12); trolley(1.0, -8.9, HP);
   // marca de arrasto até o fim
@@ -116,6 +117,15 @@ export function buildWorld(scene) {
   for (const z of tubeZ) { b.box(M.metal, 0, 2.665, z, .22, .06, 1.3); const m = new THREE.MeshBasicMaterial({ color: 0x0b0d0c }), t = new THREE.Mesh(new THREE.BoxGeometry(.1, .03, 1.2), m); t.position.set(0, 2.625, z); scene.add(t); W.tubes.push(t); }
   b.pipe(M.metal, [V(-1.05, 2.6, -.2), V(-1.05, 2.6, -15), V(-1.05, 2.6, -30)], .045, 8); b.pipe(M.metal, [V(-.9, 2.63, -.2), V(-.9, 2.63, -15), V(-.9, 2.63, -30)], .025, 7);
 
+  // armários para se esconder: porta com frestas na altura dos olhos
+  W.lockers = [[1.02, -11.6, 1, 1], [-1.02, -21.7, -1, 1], [-1.12, 13.2, -1, 2], [1.12, 23.4, 1, 2]].map(([x, z, s, act]) => ({ x, z, s, act }));
+  const lk = M.metal.clone(); lk.color.setHex(0x6d7f78);
+  W.locker = (b, { x, z, s }) => { const X = (a, c) => [Math.min(x + s * a, x + s * c), Math.max(x + s * a, x + s * c)], bx = (a, c, y0, y1, z0, z1, m = lk) => { const [q, w] = X(a, c); b.span(m, q, w, y0, y1, z0, z1, .8); }; bx(.25, .28, 0, 2, z - .37, z + .37); for (const q of [-1, 1]) bx(-.28, .28, 0, 2, z + q * .37 - .015, z + q * .37 + .015); bx(-.28, .28, 1.97, 2, z - .37, z + .37); bx(-.28, .28, 0, .05, z - .37, z + .37, M.black); bx(-.28, -.262, .05, 1.3, z - .355, z + .355); bx(-.28, -.262, 1.82, 1.97, z - .355, z + .355); for (const q of [-1, 1]) bx(-.28, -.262, 1.3, 1.82, z + q * .33 - .025, z + q * .33 + .025); for (let i = 0; i < 7; i++) bx(-.285, -.257, 1.315 + i * .075, 1.349 + i * .075, z - .31, z + .31); bx(-.31, -.28, 1.0, 1.16, z + .27, z + .29, M.steel); const [q, w] = X(-.3, .3); solid(q, w, z - .39, z + .39); };
+  W.lockers.filter(l => l.act === 1).forEach(l => W.locker(b, l));
+  // mesas com toalha: dá para entrar embaixo
+  W.mesas = [[-3.4, 6.42, Math.PI, 1], [-6.85, -3.36, Math.PI, 1], [2.75, -17.55, 0, 1], [5.9, -28.05, 0, 1], [-1.95, -26.3, -HP, 1], [-8.2, 16, HP, 2], [-2.5, 22.66, 0, 2], [5.6, 14.06, 0, 2], [3.25, 24.98, 0, 2]].map(([x, z, ry, act]) => ({ x, z, ry, act, w: 1.35, d: .72, fx: Math.round(Math.sin(ry)), fz: Math.round(Math.cos(ry)) }));
+  W.mesa = (b, m) => { mesa(b, M, grid, m); const a = m.fx ? m.d / 2 : m.w / 2, c = m.fx ? m.w / 2 : m.d / 2; solid(m.x - a, m.x + a, m.z - c, m.z + c, { baixo: 1 }); };
+  W.mesas.filter(m => m.act === 1).forEach(m => W.mesa(b, m));
   scene.add(b.build());
   const real = bath.build(); scene.add(real); const mir = real.clone(); mir.scale.x = -1; mir.position.x = -13.3; scene.add(mir);
   mir.traverse(o => { if (o.isMesh) o.castShadow = false; });
@@ -144,7 +154,7 @@ export function buildWorld(scene) {
   D.slots = Array.from({ length: 5 }, (_, i) => { const f = add(fuse(), -4.43, 1.53, 1.6 + i * .15); f.visible = false; return f; });
   D.lever = new THREE.Group(); D.lever.add(group(q => { q.rod(M.steel, V(0, 0, 0), V(.22, .0, 0), .014); const s = new THREE.SphereGeometry(.035, 14, 10); s.translate(.24, 0, 0); q.add(M.red, s); })); add(D.lever, -4.46, 1.18, 1.9); D.lever.rotation.z = .9; D.lever.visible = false;
   // telefone
-  D.hook = add(group(q => { q.pipe(M.black, [V(-.11, 0, 0), V(-.09, .035, 0), V(.09, .035, 0), V(.11, 0, 0)], .018); }), 2.9, 1.255, 3.3); D.hook.rotation.y = -HP - .25;
+  D.hook = add(group(monofone), 2.9, 1.278, 3.3); D.hook.rotation.y = -HP - .25;
   // quadro de letras
   D.chartT = canvasTex(512, 768, (g, w, h, mode = 'normal') => { g.fillStyle = mode === 'glow' ? '#000' : '#a9a48c'; g.fillRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle';
     const rows = { normal: ['E', 'F P', 'T O Z', 'L P E D', 'P E C F D'], aviso: ['ELA', 'ESTÁ', 'ATRÁS', 'DE VOCÊ', 'NÃO SE VIRE'], olha: ['EU', 'VEJO', 'VOCÊ', 'EU VEJO VOCÊ', 'EU VEJO VOCÊ EU VEJO'], glow: [] }[mode], sz = mode === 'aviso' ? [190, 150, 120, 96, 74] : [230, 150, 104, 74, 52]; let y = 40;

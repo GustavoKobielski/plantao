@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Builder, V, std, rng, canvasTex, Mat } from './kit.js';
 import { grid } from './nurse.js';
 import { M, FONT } from './world.js';
+import { foneParede, monofone } from './objetos.js';
 
 const HP = Math.PI / 2;
 export const BDOORS = { maquinas: [1.5, 18, 1, 'CASA DE MÁQUINAS'], arquivo: [-1.5, 16, -1, 'ARQUIVO'], lavanderia: [-1.5, 26, -1, 'LAVANDERIA'], doutor: [1.5, 29, 1, 'DR. OLAVO'] };
@@ -12,6 +13,7 @@ export function buildBasement(scene, W) {
   const room = (x0, x1, z0, z1, h) => { for (const [y, r, m, S] of [[0, -HP, M.floor, 2.4], [h, HP, conc, 3]]) { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(r); g.translate((x0 + x1) / 2, y, (z0 + z1) / 2); const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / S, -p.getZ(i) / S); b.add(m, g); } };
   const add = (o, x = 0, y = 0, z = 0) => { o.position.set(x, y, z); scene.add(o); return o; }, group = f => { const q = new Builder(); f(q); return q.build(); };
   room(-1.5, 1.5, 9.35, 34.3, 2.3); room(-8.7, -1.5, 12.5, 20.5, 2.6); room(-8.7, -1.5, 22.1, 30.5, 2.6); room(1.5, 9.1, 13.5, 22.5, 2.7); room(1.5, 8.7, 24.5, 33.5, 2.6);
+  W.lockers.filter(l => l.act === 2).forEach(l => W.locker(b, l)); W.mesas.filter(m => m.act === 2).forEach(m => W.mesa(b, m));
   const line = (x, ds) => { let z = 9.35; for (const d of ds) { wall(x - .1, x + .1, z, d - .5); wall(x - .1, x + .1, d - .5, d + .5, 2.1); z = d + .5; } wall(x - .1, x + .1, z, 34.4); };
   line(1.5, [18, 29]); line(-1.5, [16, 26]); wall(-1.6, -1.06, 9.3, 9.5); wall(1.06, 1.6, 9.3, 9.5); wall(-1.1, 1.1, 9.36, 9.5, 2.25);
   wall(-1.6, -.55, 34.2, 34.4); wall(.55, 1.6, 34.2, 34.4); wall(-.55, .55, 34.2, 34.4, 2.1);
@@ -31,14 +33,18 @@ export function buildBasement(scene, W) {
   B.redMat = new THREE.MeshBasicMaterial({ color: 0x1a0402 }); B.reds = [12, 17, 22, 27, 32].map(z => { const m = new THREE.Mesh(new THREE.SphereGeometry(.07, 14, 8, 0, 6.283, HP, HP), B.redMat); add(m, 0, 2.3, z); return m; });
   // ---- arquivo: três fileiras de estantes
   const shelf = z => { for (let x = -7.2; x <= -3.3; x += 1.3) for (const q of [-.2, .2]) b.box(M.metal, x, 1.1, z + q, .04, 2.2, .04); for (const y of [.12, .72, 1.32, 1.92]) { b.box(M.metal, -5.25, y, z, 3.95, .025, .46, .8); for (let x = -7.0; x < -3.5; x += R(.36, .56)) if (R() < .82) { const w = R(.26, .34), h = R(.2, .38); b.at(x, y + .013 + h / 2, z + R(-.05, .05), R(-.12, .12), () => b.box(card, 0, 0, 0, w, h, .34, .5)); } } solid(-7.25, -3.25, z - .25, z + .25); W.walls.push({ x0: -7.25, x1: -3.25, z0: z - .1, z1: z + .1 }); };
-  shelf(14.4); shelf(17.3); shelf(19.3); for (let i = 0; i < 26; i++) b.at(R(-8.2, -2), .003 + i * .0005, R(12.9, 20.1), R(0, 6), () => b.box(M.paper, 0, 0, 0, .21, .0012, .29)); b.at(-8.2, 0, 16, HP, () => { b.box(M.wood, 0, .74, 0, 1.3, .05, .6, .8); for (const s of [-.6, .6]) b.box(M.wood, s, .37, 0, .05, .74, .55); }); solid(-8.55, -7.9, 15.3, 16.7);
-  B.files = [[-6.4, 1.36, 14.02, 0], [-4.3, 1.36, 17.62, 0], [-8.15, .775, 16.1, .4]].map(([x, y, z, r]) => { const m = add(group(q => { q.box(M.red, 0, 0, 0, .25, .02, .32); q.box(M.paper, .005, .012, 0, .22, .008, .29); q.box(M.paper, .1, .001, .17, .07, .012, .04); }), x, y, z); m.rotation.y = r; return m; });
+  shelf(14.4); shelf(17.3); shelf(19.3); for (let i = 0; i < 26; i++) b.at(R(-8.2, -2), .003 + i * .0005, R(12.9, 20.1), R(0, 6), () => b.box(M.paper, 0, 0, 0, .21, .0012, .29));
+  B.files = [[-6.4, 1.36, 14.02, 0], [-4.3, 1.36, 17.62, 0], [-8.1, .825, 16.1, .4]].map(([x, y, z, r]) => { const m = add(group(q => { q.box(M.red, 0, 0, 0, .25, .02, .32); q.box(M.paper, .005, .012, 0, .22, .008, .29); q.box(M.paper, .1, .001, .17, .07, .012, .04); }), x, y, z); m.rotation.y = r; return m; });
   // ---- casa de máquinas
   const cyl = (mat, x, y, z, r, h, ax = 'y', seg = 28) => { const g = new THREE.CylinderGeometry(r, r, h, seg); if (ax === 'x') g.rotateZ(HP); if (ax === 'z') g.rotateX(HP); g.translate(x, y, z); b.add(mat, g); };
   cyl(M.metal, 6.4, 1.15, 18, 1.0, 2.2); cyl(M.black, 6.4, .06, 18, 1.12, .12); for (const y of [.5, 1.2, 1.9]) { const g = new THREE.TorusGeometry(1.01, .03, 6, 40); g.rotateX(HP); g.translate(6.4, y, 18); b.add(M.black, g); } solid(5.4, 7.4, 17, 19); W.walls.push({ x0: 5.6, x1: 7.2, z0: 17.2, z1: 18.8 });
   b.box(M.black, 5.42, .75, 18, .08, .5, .6); cyl(M.metal, 8.3, .7, 15.1, .55, 1.6, 'z'); solid(7.7, 8.95, 14.2, 16); b.pipe(M.metal, [V(6.4, 2.2, 18), V(6.4, 2.45, 17), V(6.4, 2.45, 14.4), V(8.3, 2.3, 14.4), V(8.3, 1.2, 14.6)], .1, 9); b.pipe(M.metal, [V(6.4, 2.3, 18.4), V(5, 2.5, 20), V(3, 2.5, 22.2), V(3, 1.3, 22.35), V(3, 0, 22.35)], .08, 9); b.pipe(M.metal, [V(7.3, 1.2, 18.3), V(8.4, 1.2, 19), V(8.88, 1.2, 20.5), V(8.88, 0, 20.5)], .08, 9); b.pipe(M.metal, [V(5.5, 1.5, 17.6), V(4.2, 1.5, 15.6), V(3.6, 1.3, 13.72), V(3.6, 0, 13.72)], .07, 9);
   pool(5, 19.8, .8, 71); b.box(M.metal, 2.2, .9, 14.0, .9, 1.8, .5, .8); solid(1.75, 2.65, 13.7, 14.28);
   B.breaker = new THREE.Group(); B.breaker.add(group(q => { q.rod(M.steel, V(0, 0, 0), V(0, 0, .2), .014); const s = new THREE.SphereGeometry(.034, 14, 10); s.translate(0, 0, .22); q.add(M.red, s); })); add(B.breaker, 2.2, 1.3, 14.24); B.breaker.rotation.x = -.7; b.box(M.black, 2.2, 1.3, 14.255, .16, .3, .02); { const m = sign('GERADOR', 2.2, 1.66, 14.262, 0, .5, .12); W.signs.gerador = m; m.material.emissiveMap = m.material.map; m.material.emissive.setHex(0xffb066); m.material.emissiveIntensity = 0; }
+  // quadro com a ordem e placas das válvulas
+  B.ordT = canvasTex(640, 400, (g, w, h, o = [1, 2, 0]) => { g.fillStyle = '#8e8769'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3a2f22'; g.lineWidth = 10; g.strokeRect(12, 12, w - 24, h - 24); g.fillStyle = '#6e120c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 50px ${FONT}`; g.fillText('ABRA NESTA ORDEM', w / 2, 72); g.fillStyle = '#1c1712'; g.font = `700 54px ${FONT}`; o.forEach((k, i) => g.fillText(`${i + 1}º  ${VR[k]}`, w / 2, 162 + i * 82)); });
+  B.ord = add(new THREE.Mesh(new THREE.PlaneGeometry(1.0, .625), new Mat({ map: B.ordT, emissive: 0xffffff, emissiveMap: B.ordT, emissiveIntensity: .1, color: 0x9c9c9c, roughness: 1 })), 5.33, 1.62, 18); B.ord.rotation.y = -HP; b.box(M.black, 5.37, 1.62, 18, .04, .69, 1.08);
+  [[3.6, 1.72, 13.625, 0, '#5c0f0c'], [8.965, 1.62, 20.5, -HP, '#17405e'], [3, 1.72, 22.375, Math.PI, '#55605c']].forEach(([x, y, z, r, bg], i) => { const m = sign(VN[i], x, y, z, r, .62, .2, { bg, fg: '#efe6cf' }); m.material.emissiveMap = m.material.map; m.material.emissive.setHex(0xffffff); m.material.emissiveIntensity = .18; });
   B.valves = [[3.6, 1.3, 13.86, 0], [8.74, 1.2, 20.5, -HP], [3, 1.3, 22.2, Math.PI]].map(([x, y, z, r]) => { const g = new THREE.Group(), w = group(q => { const t = new THREE.TorusGeometry(.17, .018, 8, 30); q.add(M.red, t); for (let i = 0; i < 4; i++) q.rod(M.red, V(0, 0, 0), V(Math.cos(i * HP) * .165, Math.sin(i * HP) * .165, 0), .011); q.rod(M.steel, V(0, 0, -.1), V(0, 0, .03), .02); }); g.add(w); add(g, x, y, z); g.rotation.y = r; return { g, w, p: V(x, y, z), done: false }; });
   // ---- lavanderia: varais e máquinas
   for (const x of [-3.2, -4.5, -5.8, -7.1]) b.rod(M.steel, V(x, 2.15, 22.3), V(x, 2.15, 30.3), .008);
@@ -61,20 +67,21 @@ export function buildBasement(scene, W) {
   B.scanT = canvasTex(128, 128, (g, w, h, st = 0) => { g.fillStyle = '#060808'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = st === 2 ? '#5dff8a' : st === 1 ? '#ffd060' : '#ff3a2a'; g.lineWidth = 7; g.beginPath(); g.moveTo(14, 64); g.quadraticCurveTo(64, 14, 114, 64); g.quadraticCurveTo(64, 114, 14, 64); g.stroke(); g.beginPath(); g.arc(64, 64, 17, 0, 7); g.fill(); }); { const g = group(q => q.box(M.black, 0, 0, 0, .2, .26, .08)); add(g, .95, 1.38, 34.17); const f = new THREE.Mesh(new THREE.PlaneGeometry(.15, .15), new THREE.MeshBasicMaterial({ map: B.scanT })); f.rotation.y = Math.PI; add(f, .95, 1.41, 34.125); }
   const st = sign('SAÍDA DE SERVIÇO', 0, 2.2, 34.17, Math.PI, 1.05, .15, { bg: '#7a120c', fg: '#ffe8d8', glow: .7 }); st.material.color.setScalar(.7); B.light = add(new THREE.Mesh(new THREE.PlaneGeometry(1.2, 2.2), new THREE.MeshBasicMaterial({ color: 0x000000 })), 0, 1.05, 34.42); B.light.rotation.y = Math.PI;
   // telefone de parede
-  add(group(q => { q.box(M.black, 0, 0, 0, .1, .26, .18); q.box(M.white, .055, -.03, 0, .01, .1, .12); }), -1.36, 1.42, 11.2); B.hook = add(group(q => q.pipe(M.black, [V(0, -.11, 0), V(.035, -.09, 0), V(.035, .09, 0), V(0, .11, 0)], .018)), -1.29, 1.44, 11.2);
+  add(group(foneParede), -1.345, 1.42, 11.2); B.hook = add(group(monofone), -1.292, 1.516, 11.2); B.hook.rotation.y = HP;
   // páginas da história, no prédio inteiro
   B.pages = [[2.95, 1.152, 4.35, .3, 1], [-6.1, .872, -12.08, .2, 1], [6.42, .872, -13.05, 1.2, 1], [3.2, .872, -27.75, .1, 1], [6.9, .868, 26.95, .3, 2]].map(([x, y, z, r, act], i) => { const m = add(group(q => { q.box(M.paper, 0, 0, 0, .21, .004, .29); q.box(M.red, -.06, .003, -.1, .06, .001, .03); }), x, y, z); m.rotation.y = r; return { m, p: V(x, y + .05, z), i, act }; });
   scene.add(b.build()); return B;
 }
+export const VN = ['SANGUE', 'ÁGUA', 'VAPOR'], VR = ['a que sangra', 'a que chora', 'a que respira'];
 export const PAGES = [
-  ['Diário do plantão, 1987', 'O doutor Olavo opera de noite. Os pacientes entram enxergando e saem com faixa. Perguntei à enfermeira Odete. Ela disse que o doutor está procurando "o olho que vê tudo".'],
-  ['Enfermaria, leito 4', 'Paciente cego desde a cirurgia. Não fala. Ouve tudo. De noite sobe pela parede. As enfermeiras apagam a luz e ficam paradas até ele voltar para a cama.'],
-  ['Carta da enfermeira Odete', 'Hoje ele tirou os meus. Ainda sinto quando alguém me olha: é como uma mão me segurando. Se me olham, eu não consigo sair do lugar. Se param de olhar, eu ando.'],
-  ['Necrotério, livro de entrada', 'O porteiro veio sozinho, andando, com a cabeça toda enfaixada. Ainda corre atrás de quem passa. Cansa fácil. Por enquanto.'],
-  ['Última página do doutor Olavo', 'Encontrei o olho que vê tudo. Era o meu. Tranquei a saída com ele. Quem atender o telefone fica no lugar de quem ligou. É assim que o plantão nunca acaba.'],
+  ['Caderno da portaria', 'Quarta: pés descalços no corredor, de novo. O Zé correu e se trancou no armário. De manhã o armário estava aberto e o Zé não estava. Quinta: ela apareceu na minha frente e eu travei, olhando. Ela travou também. Fiquei assim uma hora, sem piscar.'],
+  ['Leito 4, anotação da noite', 'Sem os olhos, ele aprendeu o resto. Vira a cabeça quando eu respiro fundo. Procura o calor da lanterna. Dorme no chão, encolhido embaixo das mesas, e não gosta de achar ninguém lá. Quando ele sai da cama, a gente apaga tudo e vira móvel.'],
+  ['Carta da Odete', 'Ele tirou os meus ontem. Quando alguém me olha é como uma mão me segurando. Não me abaixo mais: os pontos do pescoço abrem. E não chego perto de espelho. Tenho medo de não ter ninguém lá.'],
+  ['Necrotério, livro de entrada', 'Valdir, porteiro. Coluna quebrada em dois lugares. Deu entrada andando. Não dobra mais as costas, mas faz a ronda igual fazia em vida: armário por armário, porta por porta. As chaves avisam. Reze quando elas pararem.'],
+  ['Doutor Olavo, última página', 'O olho que abre a porta do fundo nunca foi meu. É da Odete. Quem devolver sai pela frente, de manhã, como gente. A Dalva não quer que ninguém saiba: enquanto alguém atender o telefone, ela não precisa ficar aqui sozinha.'],
 ];
 export const FILES = [
-  ['Prontuário: Olavo', 'Cirurgião-chefe. Operou o próprio olho direito em 3 de julho, às 3h07. O olho está guardado na sala dele, no subsolo.'],
-  ['Prontuário: saída de serviço', 'A porta do fundo só abre com o olho do doutor no leitor. Não existe outra cópia.'],
-  ['Prontuário: vigia noturno', 'Nome: o seu. Admissão: hoje. Motivo: atendeu o telefone.'],
+  ['Prontuário: Olavo', 'Cirurgião-chefe. Em 3 de julho de 1987, às 3h07, trocou o próprio olho pelo de uma enfermeira. Guardou o que sobrou no subsolo, num vidro. Diz que enxerga quem ainda não chegou.'],
+  ['Manutenção: porta do fundo', 'O leitor só reconhece o olho do doutor. O crachá da sala dele sumiu na lavanderia, junto com o avental. Ninguém quis ir buscar.'],
+  ['Escala da madrugada, 3h07', '1987: Dalva, telefonista. Óbito no ramal, com o fone na mão. O ramal continua atendendo. 1994: Zé, portaria. 2003: Valdir, portaria. 2011: sem nome. Hoje: você.'],
 ];

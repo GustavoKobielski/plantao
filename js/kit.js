@@ -43,6 +43,7 @@ export class Builder {
     fn(); this.m = this.stack.pop();
   }
   add(mat, g, color) {
+    if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
     g.applyMatrix4(this.m);
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', ...(mat.vertexColors ? ['color'] : [])].includes(k)) g.deleteAttribute(k);
     if (mat.vertexColors && !g.attributes.color) {

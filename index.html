@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Plantão</title>
-<meta name="claude:search" content="Jogo de terror em primeira pessoa para Meta Quest em VR, celular e computador. De plantão num hospital de olhos sem luz, a pessoa cumpre tarefas em seis salas para religar a força, enquanto uma enfermeira de olhos vendados só anda quando ninguém olha para ela e uma criatura cega caça pelo som. Visual escuro com lanterna, som 3D e muitos sustos.">
+<meta name="claude:search" content="Jogo de terror em primeira pessoa para Meta Quest em VR, celular e computador. De plantão num hospital de olhos sem luz, a pessoa segue pistas para religar a força, se esconde em armários e embaixo de mesas e descobre o ponto fraco de cada criatura. Visual escuro com lanterna, som 3D e muitos sustos.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#050505">
@@ -16,8 +16,12 @@
 <link rel="modulepreload" href="js/world.js">
 <link rel="modulepreload" href="js/basement.js">
 <link rel="modulepreload" href="js/nurse.js">
-<link rel="modulepreload" href="js/crawler.js">
-<link rel="modulepreload" href="js/cast.js">
+<link rel="modulepreload" href="js/corpo.js">
+<link rel="modulepreload" href="js/elenco.js">
+<link rel="modulepreload" href="js/carga.js">
+<link rel="modulepreload" href="js/objetos.js">
+<link rel="modulepreload" href="js/falas.js">
+<link rel="modulepreload" href="js/pistas.js">
 <link rel="modulepreload" href="js/files.js">
 <link rel="modulepreload" href="js/load.js">
 <link rel="modulepreload" href="js/hands.js">
@@ -41,7 +45,7 @@ h1 i:nth-child(1){font-size:min(25vh,46vw)}h1 i:nth-child(2){font-size:min(13vh,
 #low{max-width:460px;width:100%;margin:0 auto}
 #low p{margin:0 0 14px;text-align:center;text-wrap:balance;text-shadow:0 0 8px #000}
 .go{display:grid;gap:10px}.go button{min-height:60px;background:var(--red);transition:background .15s,transform .1s}.go button:hover{background:#cb3022}.go button:active{transform:scale(.98)}.go .second{background:#e6dec41f}.go .second:hover{background:#e6dec433}.go button:disabled{background:#2a1512;color:var(--dim);cursor:wait}
-#pct{font-size:14px;color:var(--dim);margin:8px 0 0;min-height:1.45em}#pct:empty{display:none}#barw{height:3px;background:#ffffff1c;margin-top:12px;transition:opacity .6s}#barw.done{opacity:0}#bar{height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s}
+#fins{font-size:14px;color:var(--dim);margin:6px 0 0}#fins:empty{display:none}#pct{font-size:14px;color:var(--dim);margin:8px 0 0;min-height:1.45em}#pct:empty{display:none}#barw{height:3px;background:#ffffff1c;margin-top:12px;transition:opacity .6s}#barw.done{opacity:0}#bar{height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s}
 #note{color:#f0b9a8;font-size:15px;min-height:0}#note:empty{display:none}
 details{margin-top:8px;font-size:15px}summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;list-style:none;color:var(--dim)}summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
 .box{background:#0b0a09f2;padding:14px 16px;border:1px solid #e6dec42e}.box dl{margin:0 0 10px;display:grid;grid-template-columns:auto 1fr;gap:5px 14px}.box dt{font-weight:600}.box dd{margin:0;color:#cfc7ae}
@@ -69,20 +73,21 @@ h1{flex:none;width:30vw}h1 i:nth-child(1){font-size:min(46vh,26vw)}h1 i:nth-chil
 <main id="menu">
   <h1 aria-label="Plantão"><i aria-hidden="true">P</i><i aria-hidden="true">LA</i><i aria-hidden="true">NTÃO</i></h1>
   <div id="low">
-    <p>Religue a força do hospital e tente sair vivo. O jogo sempre mostra o que fazer. A enfermeira só anda quando você não está olhando.</p>
+    <p>Sua primeira noite na portaria do Hospital de Olhos Santa Odila. A luz caiu às 3h07 e alguém está ligando. Escute antes de andar.</p>
     <p id="note" role="status"></p>
     <div class="go"><button id="govr" hidden disabled>Entrar em VR</button><button id="go" disabled>Jogar na tela</button><button id="cont" class="second" hidden disabled>Continuar do subsolo</button></div>
     <div id="barw"><div id="bar"></div></div>
     <p id="pct" role="status">Carregando…</p>
+    <p id="fins"></p>
     <details><summary>Controles e conforto</summary><div class="box">
-      <dl><dt>Quest</dt><dd>Analógico esquerdo anda (aperte para correr), direito gira. Gatilho pega e segura; para puxar, segure e mova o braço. A: lanterna. B: pausa. O bip no pulso esquerdo mostra as tarefas.</dd><dt>Monstros</dt><dd>Enfermeira: encare até sumir. Cego: apague a lanterna e fique parado. Porteiro: corra. Os outros você vai descobrir.</dd><dt>Celular</dt><dd>Arraste à esquerda para andar e à direita para olhar.</dd><dt>Teclado</dt><dd>WASD anda, mouse olha, E usa, F lanterna, Shift corre, Esc pausa.</dd></dl>
-      <label><input type="checkbox" id="soft">Menos luz piscando</label><label><input type="checkbox" id="tunnel">Escurecer as bordas ao andar em VR</label><label><input type="checkbox" id="smooth">Giro suave em VR</label>
+      <dl><dt>Quest</dt><dd>Analógico esquerdo anda (aperte para correr), direito gira. Gatilho pega e segura; para puxar, segure e mova o braço. A: lanterna. X: agachar. B: pausa. O bip no pulso esquerdo guarda o que você já sabe.</dd><dt>Sobreviver</dt><dd>Cada um deles tem um som e um ponto fraco. Leia o que os outros deixaram escrito. Dá para se esconder em armários e embaixo de mesas, mas nenhum lugar serve para todos.</dd><dt>Celular</dt><dd>Arraste à esquerda para andar e à direita para olhar.</dd><dt>Teclado</dt><dd>WASD anda, mouse olha, E usa, F lanterna, C agacha, Shift corre, Esc pausa.</dd></dl>
+      <label><input type="checkbox" id="soft">Menos luz piscando</label><label><input type="checkbox" id="tunnel">Escurecer as bordas ao andar em VR</label><label><input type="checkbox" id="smooth">Giro suave em VR</label><label><input type="checkbox" id="guia">Mostrar o caminho (mais fácil)</label>
       <p style="margin:8px 0 0">Tem sustos altos, sangue e luzes piscando. Não jogue se você tem epilepsia fotossensível ou problema no coração. Use fone e deixe o espaço livre.</p></div></details>
   </div>
 </main>
 <div id="hud"><div id="obj"><div id="goal"></div><div id="stp"></div><div id="marks"></div></div><i id="dot"></i><div id="hint"></div><div id="key" hidden>E ou clique</div><div id="sub" aria-live="polite"></div>
-  <div id="tips"><span class="m">WASD anda. Mouse olha. E usa. F lanterna.</span><span class="c">Esquerda anda. Direita olha.</span></div>
-  <div id="stick"><i id="nub"></i></div><div id="pad"><button id="act" hidden></button><button id="torch">Lanterna</button></div></div>
+  <div id="tips"><span class="m">WASD anda. Mouse olha. E usa. F lanterna. C agacha.</span><span class="c">Esquerda anda. Direita olha.</span></div>
+  <div id="stick"><i id="nub"></i></div><div id="pad"><button id="act" hidden></button><button id="torch">Lanterna</button><button id="agachar">Agachar</button></div></div>
 <section id="paper" role="dialog" aria-labelledby="pt" hidden><div><h2 id="pt"></h2><p id="px"></p><small>Toque ou aperte E para fechar</small></div></section>
 <div id="load" hidden>Descendo a chave geral…</div>
 <section id="end" hidden><h2>Fim do plantão</h2><p id="endt"></p><button id="again">Voltar ao menu</button></section>
