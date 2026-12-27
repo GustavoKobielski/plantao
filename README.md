@@ -14,6 +14,7 @@ Tem sustos altos, sangue e luzes piscando. Não jogue se você tem epilepsia fot
 - Parte dos sons: [free-sfx-library](https://github.com/Robj1925/free-sfx-library), gravações em domínio público (CC0).
 - Corpos dos monstros: malha base do [MakeHuman](http://www.makehumancommunity.org) (CC0), esculpida e animada para este jogo.
 - Vozes: [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0).
-- Fontes: Barlow e Rokkitt (SIL Open Font License).
+- Fontes: Barlow, Rokkitt e Reenie Beanie (SIL Open Font License) e Special Elite (Apache 2.0).
+- Microfone: opcional e desligado por padrão. Só mede o volume no aparelho; nada é gravado nem enviado.
 
 História, hospital e texturas feitos para este jogo.

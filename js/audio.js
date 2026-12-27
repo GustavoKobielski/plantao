@@ -1,7 +1,7 @@
 // Som 3D: cada barulho sai do lugar certo em volta da cabeça.
 import { QUEST } from './kit.js';
 import { get } from './load.js';
-const NAMES = 'drone rain hum tense step0 step1 step2 step3 bare breath scream shriek farscream growl croak moan gasp skitter crash boom sting slam relay knock rattle creak wheel ring pick phone thunder0 thunder1 music cry heart fuse insert click ding motor eldoor drip zap unlock keys dial water sheet flesh glass w0 w1 w2 w3 w4 w5 w6 w7 phone2 laugh thud snip humm boots bull huff leap oldscream docvoice steam gen beep denied page grind phone3 phone4 bgm ten1 ten2 b_enf b_cego b_port b_salt b_doc b_velha suga lub dub voz1 b_sorriso chiado dentes aurora pa1 pa2 pa3 pa4 pa5 pa6 pa7 descalca unhas assobio pisca valsa arrasta presenca macaneta folego'.split(' ');
+const NAMES = 'drone rain hum tense step0 step1 step2 step3 bare breath scream shriek farscream growl croak moan gasp skitter crash boom sting slam relay knock rattle creak wheel ring pick phone thunder0 thunder1 music cry heart fuse insert click ding motor eldoor drip zap unlock keys dial water sheet flesh glass w0 w1 w2 w3 w4 w5 w6 w7 phone2 laugh thud snip humm boots bull huff leap oldscream docvoice steam gen beep denied page grind phone3 phone4 bgm ten1 ten2 b_enf b_cego b_port b_salt b_doc b_velha suga lub dub voz1 b_sorriso chiado dentes aurora pa1 pa2 pa3 pa4 pa5 pa6 pa7 descalca unhas assobio pisca valsa arrasta presenca macaneta folego radinho corda'.split(' ');
 const LOOP = { bgm: 64, ten1: 24, ten2: 16 }; // laços com emenda perfeita
 export class Sound {
   constructor() { this.buf = {}; this.live = new Set(); this.want = false; try { this.off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000); } catch { } }

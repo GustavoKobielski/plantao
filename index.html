@@ -22,6 +22,7 @@
 <link rel="modulepreload" href="js/objetos.js">
 <link rel="modulepreload" href="js/falas.js">
 <link rel="modulepreload" href="js/pistas.js">
+<link rel="modulepreload" href="js/quadro.js">
 <link rel="modulepreload" href="js/files.js">
 <link rel="modulepreload" href="js/load.js">
 <link rel="modulepreload" href="js/hands.js">
@@ -30,67 +31,88 @@
 <style>
 @font-face{font-family:Rokkitt;font-weight:700;src:url(font/rokkitt-latin-700-normal.woff2)}@font-face{font-family:Rokkitt;font-weight:800;src:url(font/rokkitt-latin-800-normal.woff2)}
 @font-face{font-family:Barlow;font-weight:400;src:url(font/barlow-latin-400-normal.woff2)}@font-face{font-family:Barlow;font-weight:600;src:url(font/barlow-latin-600-normal.woff2)}
-:root{color-scheme:dark;--ink:#e6dec4;--dim:#a79f88;--red:#b3261a;--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom)}
+@font-face{font-family:"Reenie Beanie";src:url(font/reenie-beanie-latin-400-normal.woff2)}@font-face{font-family:"Special Elite";src:url(font/special-elite-latin-400-normal.woff2)}
+:root{color-scheme:dark;--ink:#e9e0c6;--dim:#a59c84;--red:#c22e1f;--deep:#7d1d13;--line:#e9e0c626;--fill:#e9e0c612;--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;background:#030303;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-button{font:700 24px/1 Rokkitt,serif;color:var(--ink);background:none;border:0;cursor:pointer;touch-action:manipulation}
+canvas{display:block}#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button{font:600 18px/1.1 Barlow,sans-serif;color:var(--ink);background:none;border:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#menu,#end{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(18px + var(--t)) 22px calc(20px + var(--b));overflow:auto}
-#menu::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#0000 45%,#030303e6 78%)}
-#menu.paused::before{background:#030303b8}
-h1{margin:0;font:800 1px/1 Rokkitt,serif;text-align:center;text-shadow:0 0 28px #000}
-h1 i{display:block;font-style:normal;line-height:.8;padding-top:.06em}
-h1 i:nth-child(1){font-size:min(25vh,46vw)}h1 i:nth-child(2){font-size:min(13vh,25vw);letter-spacing:.42em;text-indent:.42em}h1 i:nth-child(3){font-size:min(7.6vh,15vw);letter-spacing:.34em;text-indent:.34em}
-#low{max-width:460px;width:100%;margin:0 auto}
-#low p{margin:0 0 14px;text-align:center;text-wrap:balance;text-shadow:0 0 8px #000}
-.go{display:grid;gap:10px}.go button{min-height:60px;background:var(--red);transition:background .15s,transform .1s}.go button:hover{background:#cb3022}.go button:active{transform:scale(.98)}.go .second{background:#e6dec41f}.go .second:hover{background:#e6dec433}.go button:disabled{background:#2a1512;color:var(--dim);cursor:wait}
-#fins{font-size:14px;color:var(--dim);margin:6px 0 0}#fins:empty{display:none}#pct{font-size:14px;color:var(--dim);margin:8px 0 0;min-height:1.45em}#pct:empty{display:none}#barw{height:3px;background:#ffffff1c;margin-top:12px;transition:opacity .6s}#barw.done{opacity:0}#bar{height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s}
-#note{color:#f0b9a8;font-size:15px;min-height:0}#note:empty{display:none}
-details{margin-top:8px;font-size:15px}summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;list-style:none;color:var(--dim)}summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
-.box{background:#0b0a09f2;padding:14px 16px;border:1px solid #e6dec42e}.box dl{margin:0 0 10px;display:grid;grid-template-columns:auto 1fr;gap:5px 14px}.box dt{font-weight:600}.box dd{margin:0;color:#cfc7ae}
-.box label{display:flex;align-items:center;gap:12px;min-height:44px}.box input{width:22px;height:22px;accent-color:var(--red);flex:none}
-@media(min-width:760px),(orientation:landscape){#menu{flex-direction:row;align-items:center;justify-content:flex-start;gap:4vw;padding-left:max(5vw,env(safe-area-inset-left))}#menu::before{background:linear-gradient(90deg,#030303d9 18%,#0000 62%)}
-h1{flex:none;width:30vw}h1 i:nth-child(1){font-size:min(46vh,26vw)}h1 i:nth-child(2){font-size:min(23vh,13vw)}h1 i:nth-child(3){font-size:min(12.6vh,7vw)}#low{flex:0 1 330px;margin:0}#low p{text-align:left}summary{justify-content:flex-start}.box{max-height:44vh;overflow:auto}}
+/* menu: um quadro de letras de exame de vista */
+#menu{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr;gap:18px;justify-items:center;padding:calc(20px + var(--t)) 20px calc(20px + var(--b));overflow:auto}
+#menu::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#03030399,#0303034d 26%,#030303e0 58%,#030303f2)}
+#menu.paused::before{background:#030303d9}
+h1{margin:0;font:800 1px/1 Rokkitt,serif;text-align:center;text-shadow:0 0 28px #000}h1 i{display:block;font-style:normal;line-height:.8;padding-top:.05em}
+h1 i:nth-child(1){font-size:min(17vh,34vw)}h1 i:nth-child(2){font-size:min(9.4vh,19vw);letter-spacing:.42em;text-indent:.42em}h1 i:nth-child(3){font-size:min(5.6vh,11.4vw);letter-spacing:.34em;text-indent:.34em}
+h1 svg{display:block;width:min(38vh,74vw);height:22px;margin:10px auto 2px;overflow:visible}h1 path{fill:none;stroke:var(--red);stroke-width:2.2;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:bate 2.6s linear infinite}@keyframes bate{0%{stroke-dashoffset:1;opacity:1}62%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:.12}}
+h1 b{display:block;font:600 min(1.75vh,3.3vw)/1.7 Barlow,sans-serif;letter-spacing:.3em;text-indent:.3em;color:var(--dim)}h1 b+b{font-size:min(1.4vh,2.6vw);filter:blur(.55px);opacity:.75}
+#low{width:100%;max-width:440px;align-self:end;display:grid;gap:12px}
+#abas{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}#abas button{min-height:46px;color:var(--dim);font-size:16px;border-bottom:3px solid #0000;margin-bottom:-1px}#abas button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.aba{display:grid;gap:10px;align-content:start;min-height:236px}.aba p{margin:0;color:#cdc4ab;text-wrap:pretty}
+.go{display:grid;gap:8px}.go button{min-height:58px;padding:0 20px;font:700 23px/1 Rokkitt,serif;text-align:left;background:var(--fill);border-left:5px solid var(--line);transition:background .15s,border-color .15s}.go button:hover{background:#e9e0c624;border-color:var(--red)}.go .um{background:var(--deep);border-color:var(--red)}.go .um:hover{background:var(--red)}.go button:disabled{background:#1a1512;border-color:#2c2119;color:var(--dim);cursor:wait}
+#pct{font-size:14px;color:var(--dim);min-height:1.45em}#pct:empty,#note:empty,#fins:empty{display:none}#fins{font-size:14px;color:var(--dim)}#note{color:#f0b9a8;font-size:15px}
+#barw{height:3px;background:var(--line);transition:opacity .6s}#barw.done{opacity:0}#bar{height:100%;background:var(--red);transform:scaleX(0);transform-origin:0 50%;transition:transform .2s}
+.dif{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border:0;padding:0;margin:0}.dif legend{padding:0 0 6px;font-weight:600}.dif label{position:relative;display:grid;place-items:center;min-height:46px;background:var(--fill);cursor:pointer;font-weight:600}.dif input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.dif label:has(:checked){background:var(--deep);box-shadow:inset 0 -3px var(--red)}.dif label:has(:focus-visible){outline:3px solid var(--ink)}#difx{font-size:14px;color:var(--dim)!important}
+.op div label{display:flex;align-items:center;gap:12px;min-height:44px;border-top:1px solid var(--line)}.op input{width:22px;height:22px;accent-color:var(--red);flex:none}
+dl.k{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:15px}dl.k dt{font-weight:600;color:#d9b98a}dl.k dd{margin:0;color:#cdc4ab}.sub{font-weight:600;padding-top:4px;color:var(--ink)!important}
+.av{font-size:13.5px!important;color:var(--dim)!important}
+@media(min-width:820px),(orientation:landscape){#menu{grid-template-columns:minmax(0,1fr) minmax(320px,430px);grid-template-rows:1fr;align-items:center;gap:5vw;padding-left:max(5vw,env(safe-area-inset-left));padding-right:max(5vw,env(safe-area-inset-right))}#menu::before{background:linear-gradient(90deg,#0303034d,#03030333 38%,#030303eb 66%)}h1 i:nth-child(1){font-size:min(36vh,20vw)}h1 i:nth-child(2){font-size:min(19vh,10.6vw)}h1 i:nth-child(3){font-size:min(11vh,6.2vw)}h1 svg{width:min(66vh,36vw)}h1 b{font-size:min(2.6vh,1.35vw)}h1 b+b{font-size:min(2vh,1.05vw)}#low{align-self:center}.aba{max-height:calc(100vh - 110px);overflow:auto}}
+@media(orientation:landscape) and (max-height:480px){.go button{min-height:48px}.aba{min-height:0}#low{gap:8px}}
 /* em jogo */
 #hud{position:fixed;inset:0;pointer-events:none;display:none}.playing #hud{display:block}.playing #menu:not([hidden])~#hud{display:none}
-#obj{position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(14px + var(--t));text-shadow:0 0 6px #000,0 1px 2px #000;max-width:60vw}#goal{font:700 25px/1.15 Rokkitt,serif}#stp{font-size:16px;font-weight:600;color:#ffcf9a}#marks{color:var(--dim);font-size:15px}#obj.new{animation:nw 1.4s}@keyframes nw{0%{opacity:0;transform:translateX(-10px)}25%{opacity:1;transform:none}40%{opacity:.35}55%{opacity:1}}
+#obj{position:absolute;left:calc(18px + env(safe-area-inset-left));top:calc(16px + var(--t));text-shadow:0 0 6px #000,0 1px 2px #000;max-width:min(60vw,440px)}#goal{font:700 23px/1.15 Rokkitt,serif;text-wrap:balance}#stp{font-size:16px;font-weight:600;color:#e8bd8c}#marks{color:var(--dim);font-size:14px}#obj.new{animation:nw 1.4s}@keyframes nw{0%{opacity:0;transform:translateX(-10px)}25%{opacity:1;transform:none}40%{opacity:.35}55%{opacity:1}}
+#vit{position:absolute;right:calc(16px + env(safe-area-inset-right));top:calc(14px + var(--t));width:128px;opacity:.86}#vit canvas{width:110px;height:30px;margin-left:auto}#nvw{height:4px;background:#e9e0c62b;margin-top:3px}#nvb{height:100%;background:#b9ab84;transform-origin:100% 50%}#vit.mal #nvb{background:var(--red)}#invt{margin-top:5px;font-size:13px;color:var(--dim);text-align:right;white-space:pre;text-shadow:0 0 4px #000}
 #sub{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);width:min(88vw,620px);text-align:center;font-weight:600;font-size:19px;line-height:1.35;text-shadow:0 0 6px #000,0 0 3px #000,0 1px 2px #000;text-wrap:balance}
 #dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#e6dec480}
 #hint{position:absolute;left:50%;top:calc(50% + 64px);transform:translateX(-50%);font-weight:600;font-size:17px;text-shadow:0 0 5px #000,0 0 2px #000;padding-bottom:5px;background:linear-gradient(var(--red),var(--red)) 0 100%/calc(var(--k,0)*100%) 3px no-repeat;white-space:nowrap}#key{position:absolute;left:50%;top:calc(50% + 96px);transform:translateX(-50%);font-size:14px;color:var(--dim)}
 #stick{position:absolute;left:0;top:0;width:112px;height:112px;border-radius:50%;border:2px solid #e6dec440;opacity:0;transition:opacity .2s}#stick.on{opacity:1}#nub{position:absolute;inset:32px;border-radius:50%;background:#e6dec466}
-#pad{display:none;position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(20px + var(--b));gap:12px;flex-direction:column;align-items:flex-end}@media(pointer:coarse){#pad{display:flex}#dot{opacity:.6}}
-#pad button{pointer-events:auto;min-height:58px;padding:0 22px;font:600 18px Barlow,sans-serif;background:#0b0a09c9;border:1.5px solid #e6dec459;touch-action:none}#pad #act{background:linear-gradient(90deg,#e8503f var(--p,0%),var(--red) var(--p,0%));--p:calc(var(--k,0)*100%);border-color:#0000}
-#tips{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;color:var(--ink);font-size:15px;text-shadow:0 0 5px #000;opacity:0;transition:opacity .6s}#tips.on{opacity:1}.c{display:none}@media(pointer:coarse){.c{display:inline}.m{display:none}#tips{bottom:calc(100px + var(--b));}}
-#paper{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#000a;cursor:pointer}#paper div{max-width:520px;padding:30px 28px 22px;background:#cfc5a4;color:#1d150d;transform:rotate(-1deg);box-shadow:0 20px 60px #000}#paper h2{font:800 28px/1.1 Rokkitt,serif;margin:0 0 12px}#paper p{margin:0 0 16px;font-size:18px;line-height:1.5}#paper small{font-size:14px;color:#5a4a34}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:#000;font:700 22px Rokkitt,serif}
-#end{background:#000;justify-content:center;align-items:center;gap:20px;text-align:center}#end h2{font:800 min(15vw,84px)/.95 Rokkitt,serif;margin:0}#end p{margin:0;max-width:34ch;font-size:18px}#end button{min-height:58px;padding:0 34px;background:var(--red)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#pad{display:none;position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + var(--b));width:216px;grid-template-columns:1fr 1fr;gap:8px}@media(pointer:coarse){#pad{display:grid}#dot{opacity:.6}}
+#pad button{pointer-events:auto;min-height:50px;padding:0 8px;font-size:15px;background:#0b0a09c9;border:1.5px solid #e9e0c640;touch-action:none}#pad #act{grid-column:1/-1;min-height:60px;font-size:18px;background:linear-gradient(90deg,#e8503f var(--p,0%),var(--deep) var(--p,0%));--p:calc(var(--k,0)*100%);border-color:var(--red)}#pad #atirar{grid-column:1/-1}#pad #torch{grid-column:1}
+#tips{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;font-size:15px;text-shadow:0 0 5px #000;opacity:0;transition:opacity .6s}#tips.on{opacity:1}.c{display:none}@media(pointer:coarse){.c{display:inline}.m{display:none}#tips{bottom:40%}}
+/* papéis */
+#paper{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#000b;cursor:pointer}#paper div{width:min(100%,540px);max-height:88vh;overflow:auto;padding:34px 34px 22px 58px;color:#241a12;transform:rotate(-1deg);box-shadow:0 24px 70px #000;background:radial-gradient(circle at 82% 18%,#6b4a1e2e,#0000 34%),radial-gradient(circle at 12% 88%,#5a160c33,#0000 26%),#c9bd98}#paper h2{margin:0 0 12px;font:400 27px/1.15 "Special Elite",monospace}#paper p{margin:0 0 18px;font:400 18px/1.5 "Special Elite",monospace;white-space:pre-line}#paper small{font-size:14px;color:#5b4a30}
+#paper.mao div{background:linear-gradient(90deg,#0000 41px,#8a2a1e4d 41px 42px,#0000 42px),repeating-linear-gradient(#0000 0 31px,#4a5a7a30 31px 32px),#c9bd98}#paper.mao h2{font:400 38px/1 "Reenie Beanie",cursive}#paper.mao p{font:400 29px/32px "Reenie Beanie",cursive;color:#1c2340}
+/* fim */
+#end{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:20px;padding:24px;text-align:center;background:#000;overflow:auto}#endn{color:var(--dim);font-weight:600}#end h2{margin:0;font:800 min(14vw,78px)/.95 Rokkitt,serif;text-wrap:balance}#end>p{margin:0;max-width:36ch;font-size:19px;color:#cdc4ab}#ends{margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,560px)}#ends div{background:var(--fill);padding:12px 8px}#ends dt{font-size:14px;color:var(--dim)}#ends dd{margin:0;font:700 25px/1.2 Rokkitt,serif}@media(max-width:480px){#ends{grid-template-columns:1fr 1fr}}#end button{min-height:58px;padding:0 34px;font:700 22px Rokkitt,serif;background:var(--deep);border-left:5px solid var(--red)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}h1 path{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Corredor do hospital em 3D"></canvas>
 <main id="menu">
-  <h1 aria-label="Plantão"><i aria-hidden="true">P</i><i aria-hidden="true">LA</i><i aria-hidden="true">NTÃO</i></h1>
+  <h1 aria-label="Plantão"><i aria-hidden="true">P</i><i aria-hidden="true">LA</i><i aria-hidden="true">NTÃO</i><svg viewBox="0 0 320 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 14 H34 L40 11 L46 14 H60 L64 18 L70 -6 L77 26 L81 14 H98 L106 9 L114 14 H176 L182 11 L188 14 H202 L206 18 L212 -6 L219 26 L223 14 H240 L248 9 L256 14 H320"/></svg><b aria-hidden="true">Hospital de Olhos</b><b aria-hidden="true">Santa Odila, 3h07</b></h1>
   <div id="low">
-    <p>Sua primeira noite na portaria do Hospital de Olhos Santa Odila. A luz caiu às 3h07 e alguém está ligando. Escute antes de andar.</p>
-    <p id="note" role="status"></p>
-    <div class="go"><button id="govr" hidden disabled>Entrar em VR</button><button id="go" disabled>Jogar na tela</button><button id="cont" class="second" hidden disabled>Continuar do subsolo</button></div>
-    <div id="barw"><div id="bar"></div></div>
-    <p id="pct" role="status">Carregando…</p>
-    <p id="fins"></p>
-    <details><summary>Controles e conforto</summary><div class="box">
-      <dl><dt>Quest</dt><dd>Analógico esquerdo anda (aperte para correr), direito gira. Gatilho pega e segura; para puxar, segure e mova o braço. A: lanterna. X: agachar. B: pausa. O bip no pulso esquerdo guarda o que você já sabe.</dd><dt>Sobreviver</dt><dd>Cada um deles tem um som e um ponto fraco. Leia o que os outros deixaram escrito. Dá para se esconder em armários e embaixo de mesas, mas nenhum lugar serve para todos.</dd><dt>Celular</dt><dd>Arraste à esquerda para andar e à direita para olhar.</dd><dt>Teclado</dt><dd>WASD anda, mouse olha, E usa, F lanterna, C agacha, Shift corre, Esc pausa.</dd></dl>
-      <label><input type="checkbox" id="soft">Menos luz piscando</label><label><input type="checkbox" id="tunnel">Escurecer as bordas ao andar em VR</label><label><input type="checkbox" id="smooth">Giro suave em VR</label><label><input type="checkbox" id="guia">Mostrar o caminho (mais fácil)</label>
-      <p style="margin:8px 0 0">Tem sustos altos, sangue e luzes piscando. Não jogue se você tem epilepsia fotossensível ou problema no coração. Use fone e deixe o espaço livre.</p></div></details>
+    <div id="abas" role="tablist"><button role="tab" aria-selected="true" data-a="ajogar">Jogar</button><button role="tab" aria-selected="false" data-a="actrl">Controles</button><button role="tab" aria-selected="false" data-a="aop">Opções</button></div>
+    <section class="aba" id="ajogar">
+      <p>Sua primeira noite na portaria. A luz caiu e alguém está ligando. Escute antes de andar.</p>
+      <p id="note" role="status"></p>
+      <div class="go"><button id="govr" class="um" hidden disabled>Entrar em VR</button><button id="cont" hidden disabled>Continuar</button><button id="go" disabled>Jogar na tela</button></div>
+      <div id="barw"><div id="bar"></div></div>
+      <p id="pct" role="status">Carregando…</p>
+      <p id="fins"></p>
+    </section>
+    <section class="aba" id="actrl" hidden>
+      <p class="sub">Quest</p>
+      <dl class="k"><dt>Analógicos</dt><dd>Esquerdo anda, apertar corre. Direito gira.</dd><dt>Gatilho</dt><dd>Pega, segura e puxa.</dd><dt>A, B</dt><dd>Lanterna, pausa.</dd><dt>X</dt><dd>Agacha.</dd><dt>Y</dt><dd>Troca a pilha. Segurar toma o calmante.</dd><dt>Lateral</dt><dd>Atira a garrafa da mão esquerda.</dd><dt>Sacudir</dt><dd>Carrega um pouco a luz e faz barulho.</dd></dl>
+      <p class="sub">Celular</p>
+      <dl class="k"><dt>Esquerda</dt><dd>Arraste para andar.</dd><dt>Direita</dt><dd>Arraste para olhar.</dd></dl>
+      <p class="sub">Teclado</p>
+      <dl class="k"><dt>WASD, Shift</dt><dd>Anda, corre.</dd><dt>E, F, C</dt><dd>Usa, lanterna, agacha.</dd><dt>R, T, G</dt><dd>Pilha (ou corda), calmante, garrafa.</dd></dl>
+    </section>
+    <section class="aba op" id="aop" hidden>
+      <fieldset class="dif"><legend>Dificuldade</legend><label><input type="radio" name="dif" value="0">Leve</label><label><input type="radio" name="dif" value="1">Normal</label><label><input type="radio" name="dif" value="2">Pesadelo</label></fieldset>
+      <p id="difx"></p>
+      <div><label><input type="checkbox" id="guia">Mostrar o caminho</label><label><input type="checkbox" id="smooth">Giro contínuo em VR</label><label><input type="checkbox" id="tunnel">Escurecer as bordas ao andar em VR</label><label><input type="checkbox" id="soft">Menos luz piscando</label><label><input type="checkbox" id="mic">O cego ouve o seu microfone</label></div>
+      <p class="av">O microfone só mede o volume no seu aparelho. Nada é gravado nem enviado.</p>
+      <p class="av">Tem sustos altos, sangue e luzes piscando. Não jogue se você tem epilepsia fotossensível ou problema no coração. Use fone e deixe o espaço livre.</p>
+    </section>
   </div>
 </main>
-<div id="hud"><div id="obj"><div id="goal"></div><div id="stp"></div><div id="marks"></div></div><i id="dot"></i><div id="hint"></div><div id="key" hidden>E ou clique</div><div id="sub" aria-live="polite"></div>
+<div id="hud"><div id="obj"><div id="goal"></div><div id="stp"></div><div id="marks"></div></div><div id="vit"><canvas id="ecg" width="220" height="60" aria-hidden="true"></canvas><div id="nvw"><div id="nvb"></div></div><div id="invt"></div></div><i id="dot"></i><div id="hint"></div><div id="key" hidden>E ou clique</div><div id="sub" aria-live="polite"></div>
   <div id="tips"><span class="m">WASD anda. Mouse olha. E usa. F lanterna. C agacha.</span><span class="c">Esquerda anda. Direita olha.</span></div>
-  <div id="stick"><i id="nub"></i></div><div id="pad"><button id="act" hidden></button><button id="torch">Lanterna</button><button id="agachar">Agachar</button></div></div>
-<section id="paper" role="dialog" aria-labelledby="pt" hidden><div><h2 id="pt"></h2><p id="px"></p><small>Toque ou aperte E para fechar</small></div></section>
-<div id="load" hidden>Descendo a chave geral…</div>
-<section id="end" hidden><h2>Fim do plantão</h2><p id="endt"></p><button id="again">Voltar ao menu</button></section>
+  <div id="stick"><i id="nub"></i></div><div id="pad"><button id="act" hidden></button><button id="atirar" hidden>Atirar</button><button id="usap" hidden></button><button id="usac" hidden></button><button id="torch">Lanterna</button><button id="agachar">Agachar</button><button id="corda" style="grid-column:1/-1">Corda</button></div></div>
+<section id="paper" role="dialog" aria-labelledby="pt" hidden><div><h2 id="pt"></h2><p id="px"></p><small>Toque ou aperte E para guardar</small></div></section>
+<section id="end" hidden><span id="endn"></span><h2></h2><p id="endt"></p><dl id="ends"></dl><button id="again">Voltar ao menu</button></section>
 <script>addEventListener('error', e => { const n = document.getElementById('note'); if (window.plantao || !document.getElementById('go').disabled) return; document.getElementById('pct').textContent = ''; n.textContent = /WebGL/i.test(e.message || '') ? 'Este navegador está sem 3D. Abra no Navegador do Quest ou no Chrome do celular.' : 'O jogo não carregou. Confira a internet e recarregue a página.'; });</script>
 <script type="module" src="js/game.js"></script>
 </body>
