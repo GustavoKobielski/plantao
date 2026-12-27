@@ -4,6 +4,7 @@ import { Builder, V, std, rng, canvasTex, Mat } from './kit.js';
 import { grid } from './nurse.js';
 import { M, FONT } from './world.js';
 import { foneParede, monofone } from './objetos.js';
+import { arco, entulho } from './mapa.js';
 
 const HP = Math.PI / 2;
 export const BDOORS = { maquinas: [1.5, 18, 1, 'CASA DE MÁQUINAS'], arquivo: [-1.5, 16, -1, 'ARQUIVO'], lavanderia: [-1.5, 26, -1, 'LAVANDERIA'], doutor: [1.5, 29, 1, 'DR. OLAVO'] };
@@ -31,6 +32,8 @@ export function buildBasement(scene, W) {
   for (let i = 0; i < 6; i++) b.pipe(M.metal, [V(-1.2, 2.1, 11 + i * 4), V(-1.36, 1.2, 11 + i * 4), V(-1.36, 0, 11 + i * 4)], .035, 6); pool(.4, 14, .6, 61); pool(-.5, 22, .8, 62); pool(.2, 31, .9, 63);
   b.add(M.blood, grid(2, 70, (u, v) => { const z = 11.5 + v * 21, w = .16 + .05 * Math.sin(v * 40); return [.5 * Math.sin(v * 7) + (u - .5) * w * 2, .0045, z, u, v]; }));
   B.redMat = new THREE.MeshBasicMaterial({ color: 0x1a0402 }); B.reds = [12, 17, 22, 27, 32].map(z => { const m = new THREE.Mesh(new THREE.SphereGeometry(.07, 14, 8, 0, 6.283, HP, HP), B.redMat); add(m, 0, 2.3, z); return m; });
+  for (const z of [14.1, 20.4, 24.4, 31.3]) { arco(b, conc, z, 1.5, 2.32, 1.27, 1.45, 2.02, .32); for (const s of [-1, 1]) solid(s > 0 ? 1.27 : -1.5, s > 0 ? 1.5 : -1.27, z - .16, z + .16); }
+  for (const [x, z, r, n] of [[1.1, 12.2, .45, 22], [-1.05, 19.2, .5, 26], [.95, 27.6, .5, 26], [-2.4, 13.2, .5, 18], [7.9, 21.6, .6, 26], [2.4, 32.6, .5, 20]]) entulho(b, M, x, z, r, n, Math.round(z * 77));
   // ---- arquivo: três fileiras de estantes
   const shelf = z => { for (let x = -7.2; x <= -3.3; x += 1.3) for (const q of [-.2, .2]) b.box(M.metal, x, 1.1, z + q, .04, 2.2, .04); for (const y of [.12, .72, 1.32, 1.92]) { b.box(M.metal, -5.25, y, z, 3.95, .025, .46, .8); for (let x = -7.0; x < -3.5; x += R(.36, .56)) if (R() < .82) { const w = R(.26, .34), h = R(.2, .38); b.at(x, y + .013 + h / 2, z + R(-.05, .05), R(-.12, .12), () => b.box(card, 0, 0, 0, w, h, .34, .5)); } } solid(-7.25, -3.25, z - .25, z + .25); W.walls.push({ x0: -7.25, x1: -3.25, z0: z - .1, z1: z + .1 }); };
   shelf(14.4); shelf(17.3); shelf(19.3); for (let i = 0; i < 26; i++) b.at(R(-8.2, -2), .003 + i * .0005, R(12.9, 20.1), R(0, 6), () => b.box(M.paper, 0, 0, 0, .21, .0012, .29));

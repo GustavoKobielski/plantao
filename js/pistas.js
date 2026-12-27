@@ -1,6 +1,7 @@
 // O que aparece para a pessoa: primeiro só uma sensação, depois uma dica. A resposta direta fica para quem travou de verdade.
 // chave: começo do objetivo interno. [sensação, dica]
 export const PISTAS = [
+  ['Bata o ponto', ['Bata o ponto no corredor.', 'O relógio fica na parede da esquerda, no meio do caminho.']], ['Volte para a portaria', ['Pronto. É só voltar.', '']],
   ['Atenda o telefone', ['Um telefone, a esta hora?', 'O som vem do balcão.']],
   ['Escute', ['', '']],
   ['Fique quieto', ['Não respire.', '']], ['Pode sair', ['Está silencioso demais lá fora.', 'Você não pode morar aqui.']],
