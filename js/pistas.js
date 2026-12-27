@@ -24,7 +24,7 @@ export const PISTAS = [
   ['Pegue o olho', ['Ele está olhando para você.', 'O vidro que brilha.']], ['Religue', ['O escuro voltou.', 'O gerador fica com os canos.']], ['Saia!', ['Vai.', '']], ['Leve o olho', ['A porta quer ver quem é.', 'Encoste o olho e não solte.']],
 ];
 const SALA = {
-  'Exame de vista': ['', 'Tem um barulho vindo da primeira porta da direita.'], Enfermaria: ['', 'Os leitos ficam na primeira porta da esquerda. Tem alguém gemendo.'], Cirurgia: ['', 'Alguma coisa apita atrás da segunda porta da direita.'], 'Sanitário': ['', 'Água correndo, na segunda porta da esquerda.'], 'Ala infantil': ['', 'Tem uma criança chorando no fundo.'],
+  'Exame de vista': ['', 'Tem um barulho vindo da primeira porta da direita.'], Enfermaria: ['', 'A porta dos leitos está travada por dentro. Na recepção, caiu uma tábua. Tem chuva ali.'], Cirurgia: ['', 'Alguma coisa apita atrás da segunda porta da direita.'], 'Sanitário': ['', 'Água correndo, na segunda porta da esquerda.'], 'Ala infantil': ['', 'Tem uma criança chorando no fundo.'],
   'Casa de máquinas': ['O prédio daqui de baixo está sem ar.', 'O calor vem da esquerda de quem saiu do elevador.'], Arquivo: ['Tudo que aconteceu aqui foi anotado.', 'Cheiro de papel molhado, na primeira porta da direita.'], Lavanderia: ['O crachá dele sumiu com a roupa suja.', 'Tem lençol pingando na segunda porta da direita.'], 'Sala do Dr. Olavo': ['Agora você tem o crachá.', 'O nome dele está na porta.'],
 };
 const FALTAM = ['Cinco fusíveis. Alguém levou para passear.', 'Faltam quatro.', 'Faltam três. O corredor parece mais comprido.', 'Faltam dois. Eles já sabem que você está aqui.', 'Falta um.'];

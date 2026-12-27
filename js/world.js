@@ -4,6 +4,7 @@ import { Builder, V, std, rng, canvasTex, Mat } from './kit.js';
 import { grid } from './nurse.js';
 import { foneBase, monofone, mesa } from './objetos.js';
 import { mapa } from './mapa.js';
+import { patio, barricadas } from './patio.js';
 
 export const M = {
   wall: std('wall', { rough: true, ns: 1.1 }), floor: std('floor', { rough: true, ns: .8 }), ceil: std('ceil', { roughness: .95 }),
@@ -34,13 +35,13 @@ export function buildWorld(scene) {
   const line = (x, from, to, ds) => { let z = from; for (const d of ds) { wall(x - .1, x + .1, d + .5, z); wall(x - .1, x + .1, d - .5, d + .5, 2.1); z = d - .5; } wall(x - .1, x + .1, to, z); };
   line(1.4, 0, -30.2, [-4, -14, -24]); line(-1.4, 0, -13.8, [-6]); line(-1.4, -18.7, -30.2, [-24]);
   { const x = -1.4; wall(x - .1, x + .1, -15.5, -13.8, 0, 3, bath); wall(x - .1, x + .1, -16.5, -15.5, 2.1, 3, bath); wall(x - .1, x + .1, -18.7, -16.5, 0, 3, bath); }
-  wall(-4.7, -1.3, -.1, .1); wall(1.3, 4.7, -.1, .1); wall(-1.3, 1.3, -.1, .1, 2.45); wall(-4.8, -4.6, 0, 7.2); wall(4.6, 4.8, 0, 7.2); wall(-4.7, -.72, 7.0, 7.2); wall(.72, 4.7, 7.0, 7.2); wall(-.72, .72, 7, 7.2, 2.15);
+  wall(-4.7, -1.3, -.1, .1); wall(1.3, 4.7, -.1, .1); wall(-1.3, 1.3, -.1, .1, 2.45); wall(-4.8, -4.6, 0, 2.75); wall(-4.8, -4.6, 3.85, 7.2); wall(-4.8, -4.6, 2.75, 3.85, 2.2); wall(4.6, 4.8, 0, 7.2); wall(-4.7, -.72, 7.0, 7.2); wall(.72, 4.7, 7.0, 7.2); wall(-.72, .72, 7, 7.2, 2.15);
   wall(1.4, 6.7, -2, -1.8); wall(6.6, 6.8, -8.2, -1.8);
   wall(8.6, 8.8, -18.2, -10.2);
   wall(1.4, 8.7, -28.7, -28.5); wall(8.6, 8.8, -28.7, -20.7);
-  wall(-9.7, -1.4, -2.9, -2.7); wall(-9.8, -9.6, -12.7, -2.7);
+  wall(-9.7, -5.95, -2.9, -2.7); wall(-4.95, -1.4, -2.9, -2.7); wall(-5.95, -4.95, -2.9, -2.7, 2.2); wall(-9.8, -9.6, -12.7, -2.7);
   wall(-8.7, -1.4, -28.7, -28.5); wall(-8.8, -8.6, -28.7, -20.7);
-  mapa({ b, bath, W, M, solid, wall, room, grid });
+  mapa({ b, bath, W, M, solid, wall, room, grid }); patio({ scene, W, M, solid, wall, grid }); barricadas(b, M, solid);
   // parede do espelho: o buraco dá para o banheiro do outro lado
   wall(-6.7, -6.6, -14.9, -13.8); wall(-6.7, -6.6, -18.7, -17.1); wall(-6.7, -6.6, -17.1, -14.9, 0, 1); wall(-6.7, -6.6, -17.1, -14.9, 2.25); solid(-6.75, -6.6, -18.7, -13.8);
   wall(-1.4, 1.4, -30.3, -30.1, 0, .8); wall(-1.4, 1.4, -30.3, -30.1, 2.3, 3); wall(-1.4, -.9, -30.3, -30.1, .8, 2.3); wall(.9, 1.4, -30.3, -30.1, .8, 2.3); solid(-1.4, 1.4, -30.3, -30.1);
@@ -80,7 +81,7 @@ export function buildWorld(scene) {
 
   // recepção
   b.box(M.wood, 2.9, .55, 3.4, .5, 1.1, 2.6, .9); b.box(M.wood, 2.9, 1.12, 3.4, .72, .05, 2.8, .9); solid(2.54, 3.26, 2, 4.8); chair(3.8, 3.3, -HP); papers(2.9, 1.146, 4.2, 9, .2); papers(1.2, 0, 4.6, 14, 1.5, 3);
-  for (let i = 0; i < 4; i++) chair(-4.2, 3.6 + i * .56, HP); chair(-2.2, 5.6, .6, true); cabinet(4.3, 6, -HP); cabinet(4.3, 1, -HP, 1.5); pool(-.6, 2.2, .35, 3);
+  for (let i = 0; i < 3; i++) chair(-4.2, 4.35 + i * .56, HP); chair(-2.2, 5.6, .6, true); cabinet(4.3, 6, -HP); cabinet(4.3, 1, -HP, 1.5); pool(-.6, 2.2, .35, 3);
   b.at(2.9, 1.145, 3.3, -HP - .25, () => foneBase(b));
   // corredor
   iv(-1.02, -9.4); iv(.98, -19.8); papers(.2, 0, -7, 8, .9, 5); papers(-.2, 0, -21, 12, 1, 6); chair(-1.0, -11.2, HP); chair(-1.0, -11.8, HP); chair(.6, -27.4, 2.2, true); pool(.35, -12.6, .5, 8); pool(-.4, -22.6, .7, 12); trolley(1.0, -8.9, HP);
@@ -128,7 +129,7 @@ export function buildWorld(scene) {
   W.mesa = (b, m) => { mesa(b, M, grid, m); const a = m.fx ? m.d / 2 : m.w / 2, c = m.fx ? m.w / 2 : m.d / 2; solid(m.x - a, m.x + a, m.z - c, m.z + c, { baixo: 1 }); };
   W.mesas.filter(m => m.act === 1).forEach(m => W.mesa(b, m));
   scene.add(b.build());
-  const real = bath.build(); scene.add(real); const mir = real.clone(); mir.scale.x = -1; mir.position.x = -13.3; scene.add(mir);
+  const real = bath.build(); scene.add(real); W.bath = real; const mir = real.clone(); mir.scale.x = -1; mir.position.x = -13.3; scene.add(mir);
   mir.traverse(o => { if (o.isMesh) o.castShadow = false; });
 
   // ---------- placas
