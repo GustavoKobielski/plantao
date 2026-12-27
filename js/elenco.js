@@ -52,12 +52,13 @@ export class Porteiro { // anda pesado, corre inclinado
 }
 // figuras de um instante só: bote, espiada e anomalias
 const FIG = {
+  cobaia(c) { c.b.root.position.y -= .07; c.set({ root: [.12, 0, 0], spine04: [.1, 0, .05], spine02: [.2, .1, .06], neck01: [-.1, 0, 0], neck03: [-.1, 0, .1], head: [-.08, 0, .32], jaw: [.5, 0, 0] }); for (const s of L) { const k = S[s]; c.pe(s, V(k * .13, .08, k * .06), V(k * .2, 0, 1)); } c.mao('L', V(.4, 1.0, .22), V(.6, 0, -1)); c.mao('R', V(-.24, 1.16, .42), V(-.8, -.6, -.2), Q(-.6, 0, 0)); c.dedos('L', .3, .2); c.dedos('R', .7, .12); },
   leito(c) { c.b.root.position.y -= .1; c.set({ root: [.7, 0, 0], spine03: [.2, 0, 0], neck01: [-.4, 0, 0], neck03: [-.4, 0, 0], head: [-.35, 0, .3], jaw: [.95, 0, 0] }); for (const s of L) { const k = S[s]; c.mao(s, V(k * .34, 1.2, 1.0), V(k * .9, .2, -.4), Q(-1.2, 0, 0)); c.dedos(s, .5, .3); c.pe(s, V(k * .32, .3, -.5), V(k, .5, .4)); } },
   olavo(c) { c.set({ spine02: [.18, 0, 0], neck02: [.2, 0, 0], head: [-.1, 0, -.2], jaw: [.1, 0, 0] }); for (const s of L) { c.pe(s, V(.14 * S[s], .1, s === 'L' ? .1 : -.08), V(.1 * S[s], 0, 1)); } c.mao('R', V(-.12, 1.55, .5), V(-.8, -.7, -.1), Q(-.5, 0, 0)); c.mao('L', V(.22, 1.2, .42), V(.8, -.5, -.3), Q(-.3, 0, 0)); c.dedos('R', .8); c.dedos('L', .45, .1); },
   velha(c) { c.b.root.position.y -= .05; c.set({ root: [.25, 0, 0], spine04: [.3, 0, 0], spine02: [.35, 0, 0], neck01: [-.2, 0, 0], neck03: [-.25, 0, 0], head: [-.35, 0, .3], jaw: [.3, 0, 0] }); for (const s of L) { const k = S[s]; c.pe(s, V(k * .1, .08, 0), V(k * .1, 0, 1)); c.mao(s, V(k * .1, .86, .46), V(k * .9, -.3, -.3), Q(-.8, 0, 0)); c.dedos(s, .75, .06); } },
 };
 export class Palco {
-  constructor(scene) { const N = { saltador: ['leito', 1.04], doutor: ['olavo', .84], velha: ['velha', 1.08] }; this.g = {}; for (const k in N) { const c = new Corpo(N[k][0], { s: N[k][1] }); if (c.ok) { c.root.updateMatrixWorld(true); FIG[N[k][0]](c); if (k === 'doutor') lupas(c); } this.g[k] = c.root; c.root.visible = false; scene.add(c.root); } this.eye = { saltador: 1.45, doutor: 1.86, velha: 1.25 }; }
+  constructor(scene) { const N = { saltador: ['cobaia', 1.02], doutor: ['olavo', .84], velha: ['velha', 1.08] }; this.g = {}; for (const k in N) { const c = new Corpo(N[k][0], { s: N[k][1] }); if (c.ok) { c.root.updateMatrixWorld(true); FIG[N[k][0]](c); if (k === 'doutor') lupas(c); } this.g[k] = c.root; c.root.visible = false; scene.add(c.root); } this.eye = { saltador: 1.45, doutor: 1.86, velha: 1.25 }; }
   hide() { for (const k in this.g) this.g[k].visible = false; }
 }
 const glow = new THREE.MeshBasicMaterial({ color: 0xffdf9a });

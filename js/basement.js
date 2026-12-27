@@ -81,7 +81,7 @@ export const PAGES = [
   ['Doutor Olavo, última página', 'O olho que abre a porta do fundo nunca foi meu. É da Odete. Quem devolver sai pela frente, de manhã, como gente. A Dalva não quer que ninguém saiba: enquanto alguém atender o telefone, ela não precisa ficar aqui sozinha.'],
 ];
 export const FILES = [
-  ['Prontuário: Olavo', 'Cirurgião-chefe. Em 3 de julho de 1987, às 3h07, trocou o próprio olho pelo de uma enfermeira. Guardou o que sobrou no subsolo, num vidro. Diz que enxerga quem ainda não chegou.'],
+  ['Prontuário: Olavo', 'Cirurgião-chefe. Em 3 de julho de 1987, às 3h07, trocou o próprio olho pelo de uma enfermeira. Antes testou os outros em um só paciente: quarenta e oito. Nenhum pisca junto. Se a luz bate, ele fecha todos e recua.'],
   ['Manutenção: porta do fundo', 'O leitor só reconhece o olho do doutor. O crachá da sala dele sumiu na lavanderia, junto com o avental. Ninguém quis ir buscar.'],
   ['Escala da madrugada, 3h07', '1987: Dalva, telefonista. Óbito no ramal, com o fone na mão. O ramal continua atendendo. 1994: Zé, portaria. 2003: Valdir, portaria. 2011: sem nome. Hoje: você.'],
 ];

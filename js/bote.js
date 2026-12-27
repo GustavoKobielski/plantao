@@ -6,7 +6,7 @@ import { Corpo } from './corpo.js';
 import { lupas } from './elenco.js';
 const BICHO = {
   enfermeira: { m: 'odete', s: 1.02, snd: 'b_enf' }, cego: { m: 'leito', s: 1.06, snd: 'b_cego' }, porteiro: { m: 'porteiro', s: .95, snd: 'b_port' },
-  saltador: { m: 'leito', s: 1.1, snd: 'b_salt', torto: .5 }, doutor: { m: 'olavo', s: .98, snd: 'b_doc', boca: .7 }, velha: { m: 'velha', s: 1.06, snd: 'b_velha' }, sorriso: { s: 1.55, snd: 'b_sorriso' },
+  saltador: { m: 'cobaia', s: 1.04, snd: 'b_salt', torto: .3 }, doutor: { m: 'olavo', s: .98, snd: 'b_doc', boca: .7 }, velha: { m: 'velha', s: 1.06, snd: 'b_velha' }, sorriso: { s: 1.55, snd: 'b_sorriso' },
 };
 // o Sorriso: uma cabeça de escuro com dentes de gente
 const luz = new THREE.MeshBasicMaterial({ color: 0xfff3cf, fog: false }), osso = new THREE.MeshPhongMaterial({ color: 0xd8c78c, shininess: 90, specular: 0x555544, fog: false }), osso2 = new THREE.MeshPhongMaterial({ color: 0x8f7a45, shininess: 60, specular: 0x333322, fog: false }), breu = new THREE.MeshPhongMaterial({ color: 0x060607, shininess: 60, specular: 0x222226, fog: false });
